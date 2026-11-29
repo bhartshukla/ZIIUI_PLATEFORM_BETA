@@ -354,7 +354,6 @@ function setDetailView(effect) {
   if (content) {content.hidden = true;}
   if (error) {error.hidden = true;}
   if ($('detailCategory')) {$('detailCategory').textContent = effect.cat;}
-  if ($('detailName')) {$('detailName').textContent = effect.name;}
   if (fab) {fab.hidden = false;}
   if (content) {content.hidden = false;}
   document.title = `${effect.name} — ziiui Components`;
@@ -379,7 +378,6 @@ export function selectEffect(e, fromUser, options = {}) {
   try { placeTextField(e); } catch (err) { report(err, 'placeTextField'); }
   try { updatePreviewHeight(e); } catch (err) { report(err, 'previewHeight'); }
   $('pname').textContent = e.name;
-  $('pcat').textContent = e.cat;
   $('pnote').textContent = e.note;
   markCurrent(e, fromUser);
   rebuild();
@@ -585,8 +583,8 @@ export function setView(view) {
   const showPreview = view === 'preview';
   previewView.hidden = !showPreview;
   codeView.hidden = showPreview;
-  const label = $('detailViewLabel');
-  if (label) {label.textContent = showPreview ? 'Preview' : 'Code';}
+  const fullscreenButton = $('previewFullscreen');
+  if (fullscreenButton) {fullscreenButton.hidden = !showPreview;}
   document.querySelectorAll('.view-tab').forEach((t) => {
     const on = t.dataset.view === view;
     t.setAttribute('aria-selected', String(on));

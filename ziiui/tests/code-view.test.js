@@ -51,11 +51,11 @@ describe('component code tabs', () => {
     document.body.innerHTML = `
       <button class="view-tab" data-view="preview" aria-selected="true"></button>
       <button class="view-tab" data-view="code" aria-selected="false"></button>
+      <button id="previewFullscreen"></button>
       <section class="detail-view card" id="componentViewContainer">
         <div id="previewView"></div>
         <div id="codeView" hidden></div>
       </section>
-      <span id="detailViewLabel">Preview</span>
     `;
 
     setView('code');
@@ -63,15 +63,15 @@ describe('component code tabs', () => {
     const container = document.querySelector('#componentViewContainer');
     expect(container.querySelector('#previewView').hidden).toBe(true);
     expect(container.querySelector('#codeView').hidden).toBe(false);
+    expect(document.querySelector('#previewFullscreen').hidden).toBe(true);
     expect(container.querySelectorAll('.detail-view.card')).toHaveLength(0);
     expect(document.querySelectorAll('.detail-view.card')).toHaveLength(1);
-    expect(document.querySelector('#detailViewLabel').textContent).toBe('Code');
     expect(document.querySelector('.view-tab[data-view="code"]').getAttribute('aria-selected')).toBe('true');
 
     setView('preview');
     expect(container.querySelector('#previewView').hidden).toBe(false);
     expect(container.querySelector('#codeView').hidden).toBe(true);
-    expect(document.querySelector('#detailViewLabel').textContent).toBe('Preview');
+    expect(document.querySelector('#previewFullscreen').hidden).toBe(false);
   });
 });
 

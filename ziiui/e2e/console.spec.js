@@ -32,7 +32,12 @@ test('mapped gallery videos load and advance in Chromium', async ({ page }) => {
 test('component detail switches Preview and Code in one container without mapped promo videos', async ({ page }) => {
   await page.goto('/?component=blockreveal');
   const viewer = page.locator('#componentViewContainer');
+  const header = viewer.locator('.component-view-header');
   await expect(viewer).toBeVisible();
+  await expect(header.locator('#pname')).toHaveText('Block Reveal Animation');
+  await expect(header.locator('.view-toggle')).toHaveCount(1);
+  await expect(header.locator('.view-tab')).toHaveCount(2);
+  await expect(header.locator('#previewOpenWindow')).toBeVisible();
   await expect(viewer.locator('#frame')).toBeVisible();
   await expect(page.locator('#componentMotionVideo')).toHaveCount(0);
   await expect(page.locator('.component-motion-preview')).toHaveCount(0);
@@ -41,6 +46,9 @@ test('component detail switches Preview and Code in one container without mapped
   await page.locator('#viewTabCode').click();
   await expect(viewer.locator('#previewView')).toBeHidden();
   await expect(viewer.locator('#codeView')).toBeVisible();
+  await expect(header.locator('.view-toggle')).toBeVisible();
+  await expect(header.locator('#previewOpenWindow')).toBeVisible();
+  await expect(header.locator('#previewFullscreen')).toBeHidden();
   await expect(viewer.locator('#code-out')).toContainText('DOCTYPE');
   await expect(page.locator('#componentViewContainer')).toHaveCount(1);
   await expect(page.locator('#componentDetail video')).toHaveCount(0);
@@ -53,6 +61,79 @@ test('component detail switches Preview and Code in one container without mapped
   await page.locator('.component-card[data-id="splitsection"] .code-btn').click();
   await expect(page.locator('#componentDetail')).toBeVisible();
   await expect(page.locator('#componentViewContainer #codeView')).toBeVisible();
+});
+
+test('component detail remains compact and usable across desktop, tablet, and mobile', async ({ page }) => {
+  await page.goto('/?component=hero-section');
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 }
+  ]) {
+    await page.setViewportSize(viewport);
+    const layout = await page.evaluate(() => {
+      const detail = document.querySelector('#componentDetail');
+      const content = document.querySelector('#componentDetailContent');
+      const toolbar = document.querySelector('.detail-toolbar');
+      const viewer = document.querySelector('#componentViewContainer');
+      const stage = document.querySelector('#previewStage');
+      const previewControls = document.querySelector('.preview-controls');
+      const tabs = document.querySelector('.view-toggle');
+      return {
+        detailWidth: detail.clientWidth,
+        contentWidth: content.clientWidth,
+        contentScrollWidth: content.scrollWidth,
+        toolbarWidth: toolbar.clientWidth,
+        toolbarScrollWidth: toolbar.scrollWidth,
+        viewerWidth: viewer.clientWidth,
+        stageWidth: stage.clientWidth,
+        previewControlsRight: previewControls.getBoundingClientRect().right,
+        viewerRight: viewer.getBoundingClientRect().right,
+        tabsWidth: tabs.clientWidth,
+        tabsRight: tabs.getBoundingClientRect().right,
+        contentRight: content.getBoundingClientRect().right
+      };
+    });
+
+    expect(layout.detailWidth).toBeGreaterThan(0);
+    expect(layout.contentScrollWidth).toBeLessThanOrEqual(layout.contentWidth + 1);
+    expect(layout.toolbarScrollWidth).toBeLessThanOrEqual(layout.toolbarWidth + 1);
+    expect(layout.stageWidth).toBeGreaterThan(layout.viewerWidth * 0.9);
+    expect(layout.previewControlsRight).toBeLessThanOrEqual(layout.viewerRight + 1);
+    expect(layout.tabsRight).toBeLessThanOrEqual(layout.contentRight + 1);
+  }
+});
+
+test('sidebar All Components returns to the complete gallery and keeps drawer controls independent', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?component=hero-section');
+  await page.locator('#menuToggle').click();
+  await expect(page.locator('#sidePanel')).toHaveClass(/open/);
+
+  const search = page.locator('#searchInput');
+  await search.fill('Divide Hero');
+  await page.locator('#sidebarAllComponents').click();
+
+  await expect(page.locator('#catalogSection')).toBeVisible();
+  await expect(page.locator('#componentDetail')).toBeHidden();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#sidePanel')).not.toHaveClass(/open/);
+  expect(new URL(page.url()).searchParams.has('component')).toBe(false);
+  await expect(page.locator('#categoryFilters .category-filter[data-category="All"]'))
+    .toHaveAttribute('aria-pressed', 'true');
+
+  const more = page.locator('#seeMore');
+  for (let count = 0; count < 10 && await more.isVisible(); count++) {
+    await more.click();
+  }
+  const expectedCount = Number(await page.locator('#categoryFilters [data-category="All"] .category-count').textContent());
+  await expect(page.locator('#componentGrid .component-card')).toHaveCount(expectedCount);
+
+  await page.locator('#menuToggle').click();
+  await expect(page.locator('#sidePanel')).toHaveClass(/open/);
+  await page.locator('#sideClose').click();
+  await expect(page.locator('#sidePanel')).not.toHaveClass(/open/);
 });
 
 test('gallery video preview responds to desktop hover and mobile tap', async ({ browser, page }) => {

@@ -854,10 +854,10 @@
       </div>
 
       <div class="sidebar-head">
-        <div>
-          <p class="side-label">Components</p>
-          
-        </div>
+        <button class="sidebar-gallery-link" id="sidebarAllComponents" type="button">
+          <i class="ri-apps-2-line" aria-hidden="true"></i>
+          <span>All Components</span>
+        </button>
         <button class="shuffle-btn sidebar-shuffle" id="shuffleComponents" type="button"
           aria-label="Shuffle components">
           <i class="ri-shuffle-line" aria-hidden="true"></i>
@@ -963,43 +963,33 @@
             <i class="ri-arrow-left-line" aria-hidden="true"></i>
             <span>All Components</span>
           </button>
-          <p class="detail-breadcrumb"><span id="detailCategory"></span><span aria-hidden="true">/</span><strong
-              id="detailName"></strong></p>
+          <p class="detail-breadcrumb" id="detailCategory"></p>
         </div>
         <p class="route-error" id="routeError" role="status" hidden>
           Component not found. <button id="routeErrorBack" type="button"><i class="ri-arrow-left-line"
               aria-hidden="true"></i> Back to Components</button>
         </p>
         <div id="componentDetailContent">
-          <div class="detail-view-head">
-            <div class="ttl">
-              <span class="kick" id="detailViewLabel">Preview</span>
-            </div>
-          </div>
-
-          <!-- View toggle: Preview | Code -->
-          <div class="view-toggle" role="group" aria-label="Component detail view">
-            <button class="view-tab is-active" id="viewTabPreview" type="button" role="tab" data-view="preview" aria-selected="true" aria-controls="componentViewContainer"><i class="ri-eye-line" aria-hidden="true"></i> Preview</button>
-            <button class="view-tab" id="viewTabCode" type="button" role="tab" data-view="code" aria-selected="false" aria-controls="componentViewContainer">Code</button>
-          </div>
-
           <section class="detail-view card" id="componentViewContainer" aria-label="Component preview and code">
-            <div id="previewView" data-view="preview">
-              <div class="card-head">
-                <div class="ttl">
-                  <h2 id="pname"></h2>
-                </div>
-                <span class="chip" id="pcat"></span>
-                <div class="preview-controls">
-                  <button class="b sm preview-action-btn" id="previewOpenWindow" type="button" aria-label="Open component in a new window" title="Open in new window">
-                    <i class="ri-external-link-line" aria-hidden="true"></i> Open in new window
-                  </button>
-                  <button class="b sm preview-action-btn" id="previewFullscreen" type="button" aria-label="Toggle fullscreen preview" title="Fullscreen preview">
-                    <i class="ri-fullscreen-line" aria-hidden="true" id="previewFsIcon"></i>
-                    <span id="previewFsLabel">Fullscreen</span>
-                  </button>
-                </div>
+            <div class="card-head component-view-header">
+              <div class="ttl">
+                <h2 id="pname"></h2>
               </div>
+              <div class="preview-controls">
+                <div class="view-toggle" role="group" aria-label="Component detail view">
+                  <button class="view-tab is-active" id="viewTabPreview" type="button" role="tab" data-view="preview" aria-selected="true" aria-controls="componentViewContainer"><i class="ri-eye-line" aria-hidden="true"></i> Preview</button>
+                  <button class="view-tab" id="viewTabCode" type="button" role="tab" data-view="code" aria-selected="false" aria-controls="componentViewContainer">Code</button>
+                </div>
+                <button class="b sm preview-action-btn" id="previewOpenWindow" type="button" aria-label="Open component in a new window" title="Open in new window">
+                  <i class="ri-external-link-line" aria-hidden="true"></i> Open in new window
+                </button>
+                <button class="b sm preview-action-btn" id="previewFullscreen" type="button" aria-label="Toggle fullscreen preview" title="Fullscreen preview">
+                  <i class="ri-fullscreen-line" aria-hidden="true" id="previewFsIcon"></i>
+                  <span id="previewFsLabel">Fullscreen</span>
+                </button>
+              </div>
+            </div>
+            <div id="previewView" data-view="preview">
               <div class="stage" id="previewStage">
                 <div class="preview-loader" id="previewLoader" hidden aria-hidden="true">
                   <i class="ri-loader-4-line preview-spin"></i>

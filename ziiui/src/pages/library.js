@@ -67,6 +67,14 @@ function wire() {
     search.focus();
   };
 
+  on('sidebarAllComponents', 'click', () => {
+    if (search) {
+      search.value = '';
+      applySearch({ currentTarget: search });
+    }
+    showDiscovery('All', { updateURL: true });
+  });
+
   if (search) {
     search.addEventListener('input', guard(applySearch, 'search'));
     search.addEventListener('keydown', (e) => {
