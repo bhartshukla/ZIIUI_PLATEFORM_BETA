@@ -31,7 +31,7 @@ export const EFFECTS = [
     ])
   },
   {
-    id: 'hero-section', name: 'Hero Section', cat: 'Web', categories: ['Web', 'Hero Section'],
+    id: 'hero-section', name: 'Divide Hero', cat: 'Hero Section',
     field: 'none', previewSize: 'large',
     note: 'Scroll-driven hero portal with splitting panels and a shifting wordmark', text: '',
     code: full('hero-section', [
@@ -226,7 +226,7 @@ export const EFFECTS = [
 ];
 
 /** Sidebar group order. */
-export const CATEGORIES = ['Web', 'Hero Section', 'Menus', 'Interactive', 'Scroll', 'Shader', 'Footer', 'Text'];
+export const CATEGORIES = ['Hero Section', 'Web', 'Menus', 'Interactive', 'Scroll', 'Shader', 'Footer', 'Text'];
 
 /** Custom label for the editable text field of specific effects. */
 export const FIELD_LABELS = {};

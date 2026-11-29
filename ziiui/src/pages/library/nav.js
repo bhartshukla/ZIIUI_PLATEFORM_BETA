@@ -527,14 +527,10 @@ function renderCards(effects) {
     const triggerViewCode = () => {
       if (card.disabled) {return;}
       if (onSelectEffect) {
-        onSelectEffect(effect, true);
+        onSelectEffect(effect, true, { view: 'code' });
         setTimeout(() => {
-          const docs = $('docs');
-          if (docs) {
-            docs.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            const codePanel = $('codePanel');
-            if (codePanel) {codePanel.focus({ preventScroll: true });}
-          }
+          const codePanel = $('codePanel');
+          if (codePanel) {codePanel.focus({ preventScroll: true });}
         }, 60);
       }
     };

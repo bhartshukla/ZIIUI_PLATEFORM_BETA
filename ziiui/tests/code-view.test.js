@@ -45,6 +45,34 @@ describe('component code tabs', () => {
     expect(trailSections.js).toContain('showImage');
     expect(trailSections.js).toContain('gsap');
   });
+
+  it('switches Preview and Code inside one shared viewer container', async () => {
+    const { setView } = await import('../src/pages/library/viewer.js');
+    document.body.innerHTML = `
+      <button class="view-tab" data-view="preview" aria-selected="true"></button>
+      <button class="view-tab" data-view="code" aria-selected="false"></button>
+      <section class="detail-view card" id="componentViewContainer">
+        <div id="previewView"></div>
+        <div id="codeView" hidden></div>
+      </section>
+      <span id="detailViewLabel">Preview</span>
+    `;
+
+    setView('code');
+
+    const container = document.querySelector('#componentViewContainer');
+    expect(container.querySelector('#previewView').hidden).toBe(true);
+    expect(container.querySelector('#codeView').hidden).toBe(false);
+    expect(container.querySelectorAll('.detail-view.card')).toHaveLength(0);
+    expect(document.querySelectorAll('.detail-view.card')).toHaveLength(1);
+    expect(document.querySelector('#detailViewLabel').textContent).toBe('Code');
+    expect(document.querySelector('.view-tab[data-view="code"]').getAttribute('aria-selected')).toBe('true');
+
+    setView('preview');
+    expect(container.querySelector('#previewView').hidden).toBe(false);
+    expect(container.querySelector('#codeView').hidden).toBe(true);
+    expect(document.querySelector('#detailViewLabel').textContent).toBe('Preview');
+  });
 });
 
 describe('component dependency analysis', () => {

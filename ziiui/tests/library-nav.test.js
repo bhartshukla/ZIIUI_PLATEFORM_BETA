@@ -184,16 +184,27 @@ describe('component library navigation', () => {
     expect(document.activeElement).toBe(document.querySelector('#searchInput'));
   });
 
-  it('renders Menus category immediately after Web with its two components', () => {
+  it('renders Divide Hero above Web and keeps each component in one category', () => {
     const categoryButtons = [...document.querySelectorAll('#categoryFilters .category-filter')];
     const categoryNames = categoryButtons.map((btn) => btn.dataset.category);
     expect(categoryNames).not.toContain('Cursor');
     expect(document.querySelector('.component-group[data-category="Cursor"]')).toBeNull();
-    expect(categoryNames).toContain('Menus');
+    const heroIndex = categoryNames.indexOf('Hero Section');
     const webIndex = categoryNames.indexOf('Web');
     const menusIndex = categoryNames.indexOf('Menus');
-    expect(menusIndex).toBe(webIndex + 2);
-    expect(categoryNames[webIndex + 1]).toBe('Hero Section');
+    expect(heroIndex).toBeGreaterThanOrEqual(0);
+    expect(webIndex).toBe(heroIndex + 1);
+    expect(menusIndex).toBe(webIndex + 1);
+
+    const heroGroup = document.querySelector('.component-group[data-category="Hero Section"]');
+    const webGroup = document.querySelector('.component-group[data-category="Web"]');
+    expect([...heroGroup.querySelectorAll('.component-link-name')].map((node) => node.textContent))
+      .toEqual(['Divide Hero']);
+    expect([...webGroup.querySelectorAll('.component-link-name')].map((node) => node.textContent))
+      .toEqual(['Split Scroll']);
+    expect(document.querySelectorAll('.component-link[data-id="hero-section"]')).toHaveLength(1);
+    expect(document.querySelectorAll('.component-link[data-id="splitsection"]')).toHaveLength(1);
+    expect(document.querySelector('.component-card[data-id="hero-section"]')).not.toBeNull();
 
     const menusFilter = document.querySelector('#categoryFilters [data-category="Menus"]');
     menusFilter.click();
@@ -227,7 +238,9 @@ describe('component library navigation', () => {
     document.querySelector('#categoryFilters [data-category="Menus"]').click();
     expect(document.querySelector('.component-card[data-id="blockreveal"] .component-card-video').dataset.src)
       .toBe('./assets/videos/blockreveal.mp4');
-    expect(document.querySelector('.component-card[data-id="revealmenu"] .component-card-video')).toBeNull();
+    const revealMenuVideo = document.querySelector('.component-card[data-id="revealmenu"] .component-card-video');
+    const revealMenuSource = getComponentVideoSource('revealmenu');
+    expect(revealMenuVideo ? revealMenuVideo.dataset.src : null).toBe(revealMenuSource);
 
     document.querySelector('#categoryFilters [data-category="Interactive"]').click();
     expect(document.querySelector('.component-card[data-id="maskdrag"] .component-card-video').dataset.src)

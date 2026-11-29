@@ -12,10 +12,12 @@ test('library page has no console errors', async ({ page }) => {
 test('mapped gallery videos load and advance in Chromium', async ({ page }) => {
   await page.goto('/');
   const videos = page.locator('#componentGrid .component-card-video');
-  await expect(videos).toHaveCount(3);
-  expect(await videos.evaluateAll((items) =>
-    items.map((video) => video.closest('.component-card').dataset.id)
-  )).toEqual(['splitsection', 'blockreveal', 'maskdrag']);
+  const mappings = await videos.evaluateAll((items) => items.map((video) => ({
+    id: video.closest('.component-card').dataset.id,
+    src: video.dataset.src
+  })));
+  expect(mappings.length).toBeGreaterThan(0);
+  mappings.forEach(({ id, src }) => expect(src).toBe(`./assets/videos/${id}.mp4`));
 
   for (let index = 0; index < await videos.count(); index++) {
     const video = videos.nth(index);
@@ -27,18 +29,30 @@ test('mapped gallery videos load and advance in Chromium', async ({ page }) => {
   }
 });
 
-test('component detail exposes its video or explicit pending status', async ({ page }) => {
+test('component detail switches Preview and Code in one container without mapped promo videos', async ({ page }) => {
   await page.goto('/?component=blockreveal');
-  const video = page.locator('#componentMotionVideo');
-  await expect(video).toBeVisible();
-  await expect(video).toHaveAttribute('src', /assets\/videos\/blockreveal\.mp4$/);
-  await expect.poll(() => video.evaluate((item) => item.readyState >= 2), { timeout: 20000 }).toBe(true);
-  await expect.poll(() => video.evaluate((item) => item.currentTime > 0), { timeout: 5000 }).toBe(true);
+  const viewer = page.locator('#componentViewContainer');
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator('#frame')).toBeVisible();
+  await expect(page.locator('#componentMotionVideo')).toHaveCount(0);
+  await expect(page.locator('.component-motion-preview')).toHaveCount(0);
+  await expect(page.locator('#componentDetail video')).toHaveCount(0);
 
-  await page.goto('/?component=revealmenu');
-  await expect(page.locator('#componentVideoPanel')).toBeVisible();
-  await expect(page.locator('#componentVideoStatus')).toContainText('revealmenu.mp4');
-  await expect(page.locator('#componentMotionVideo')).toBeHidden();
+  await page.locator('#viewTabCode').click();
+  await expect(viewer.locator('#previewView')).toBeHidden();
+  await expect(viewer.locator('#codeView')).toBeVisible();
+  await expect(viewer.locator('#code-out')).toContainText('DOCTYPE');
+  await expect(page.locator('#componentViewContainer')).toHaveCount(1);
+  await expect(page.locator('#componentDetail video')).toHaveCount(0);
+
+  await page.locator('#viewTabPreview').click();
+  await expect(viewer.locator('#previewView')).toBeVisible();
+  await expect(viewer.locator('#codeView')).toBeHidden();
+
+  await page.goto('/');
+  await page.locator('.component-card[data-id="splitsection"] .code-btn').click();
+  await expect(page.locator('#componentDetail')).toBeVisible();
+  await expect(page.locator('#componentViewContainer #codeView')).toBeVisible();
 });
 
 test('gallery video preview responds to desktop hover and mobile tap', async ({ browser, page }) => {

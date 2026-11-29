@@ -973,62 +973,86 @@
         <div id="componentDetailContent">
           <div class="detail-view-head">
             <div class="ttl">
-              <span class="kick">Preview</span>
+              <span class="kick" id="detailViewLabel">Preview</span>
             </div>
           </div>
 
           <!-- View toggle: Preview | Code -->
           <div class="view-toggle" role="group" aria-label="Component detail view">
-            <button class="view-tab is-active" id="viewTabPreview" type="button" role="tab" data-view="preview" aria-selected="true"><i class="ri-eye-line" aria-hidden="true"></i> Preview</button>
-            <button class="view-tab" id="viewTabCode" type="button" role="tab" data-view="code" aria-selected="false">Code</button>
+            <button class="view-tab is-active" id="viewTabPreview" type="button" role="tab" data-view="preview" aria-selected="true" aria-controls="componentViewContainer"><i class="ri-eye-line" aria-hidden="true"></i> Preview</button>
+            <button class="view-tab" id="viewTabCode" type="button" role="tab" data-view="code" aria-selected="false" aria-controls="componentViewContainer">Code</button>
           </div>
 
-          <!-- Preview view: live component preview + essential controls -->
-          <section class="detail-view card" id="previewView" data-view="preview">
-            <div class="card-head">
-              <div class="ttl">
-                <h2 id="pname"></h2>
+          <section class="detail-view card" id="componentViewContainer" aria-label="Component preview and code">
+            <div id="previewView" data-view="preview">
+              <div class="card-head">
+                <div class="ttl">
+                  <h2 id="pname"></h2>
+                </div>
+                <span class="chip" id="pcat"></span>
+                <div class="preview-controls">
+                  <button class="b sm preview-action-btn" id="previewOpenWindow" type="button" aria-label="Open component in a new window" title="Open in new window">
+                    <i class="ri-external-link-line" aria-hidden="true"></i> Open in new window
+                  </button>
+                  <button class="b sm preview-action-btn" id="previewFullscreen" type="button" aria-label="Toggle fullscreen preview" title="Fullscreen preview">
+                    <i class="ri-fullscreen-line" aria-hidden="true" id="previewFsIcon"></i>
+                    <span id="previewFsLabel">Fullscreen</span>
+                  </button>
+                </div>
               </div>
-              <span class="chip" id="pcat"></span>
-              <div class="preview-controls">
-                <button class="b sm preview-action-btn" id="previewOpenWindow" type="button" aria-label="Open component in a new window" title="Open in new window">
-                  <i class="ri-external-link-line" aria-hidden="true"></i> Open in new window
+              <div class="stage" id="previewStage">
+                <div class="preview-loader" id="previewLoader" hidden aria-hidden="true">
+                  <i class="ri-loader-4-line preview-spin"></i>
+                  <span>Loading preview…</span>
+                </div>
+                <iframe id="frame" title="Effect preview" sandbox="allow-scripts"></iframe>
+                <button class="stage-exit-fs" id="stageExitFs" type="button" aria-label="Exit fullscreen" hidden>
+                  <i class="ri-fullscreen-exit-line" aria-hidden="true"></i>
+                  <span>Exit Fullscreen</span>
                 </button>
-                <button class="b sm preview-action-btn" id="previewFullscreen" type="button" aria-label="Toggle fullscreen preview" title="Fullscreen preview">
-                  <i class="ri-fullscreen-line" aria-hidden="true" id="previewFsIcon"></i>
-                  <span id="previewFsLabel">Fullscreen</span>
-                </button>
+              </div>
+              <div class="preview-meta-bar">
+                <div class="pfoot" id="pnote"></div>
+                <div class="preview-deps" id="previewDeps" aria-label="Component dependencies"></div>
+              </div>
+              <div class="cslot" id="cslot" hidden>
+                <p class="cs-hint">
+                  <i class="ri-arrow-up-line" aria-hidden="true"></i>
+                  This text appears inside the preview above
+                </p>
               </div>
             </div>
-            <div class="stage" id="previewStage">
-              <div class="preview-loader" id="previewLoader" hidden aria-hidden="true">
-                <i class="ri-loader-4-line preview-spin"></i>
-                <span>Loading preview…</span>
-              </div>
-              <iframe id="frame" title="Effect preview" sandbox="allow-scripts"></iframe>
-              <button class="stage-exit-fs" id="stageExitFs" type="button" aria-label="Exit fullscreen" hidden>
-                <i class="ri-fullscreen-exit-line" aria-hidden="true"></i>
-                <span>Exit Fullscreen</span>
-              </button>
-            </div>
-            <div class="preview-meta-bar">
-              <div class="pfoot" id="pnote"></div>
-              <div class="preview-deps" id="previewDeps" aria-label="Component dependencies"></div>
-            </div>
-            <div class="cslot" id="cslot" hidden>
-              <p class="cs-hint">
-                <i class="ri-arrow-up-line" aria-hidden="true"></i>
-                This text appears inside the preview above
-              </p>
-            </div>
-          </section>
 
-          <section class="card component-motion-preview" id="componentVideoPanel" hidden aria-labelledby="componentVideoTitle">
-            <div class="card-head">
-              <h2 class="kick" id="componentVideoTitle">Motion preview</h2>
+            <!-- Code view: tabbed generated code + actions -->
+            <div id="codeView" data-view="code" hidden>
+              <div class="card-head code-header">
+                <h2 id="codetitle">Generated Code</h2>
+                <div class="code-actions">
+                  <button class="b sm code-action-btn" id="exportComponent" type="button" aria-label="Export component HTML file" title="Export standalone HTML file">
+                    <i class="ri-download-2-line" aria-hidden="true"></i> Export HTML
+                  </button>
+                  <button class="b sm code-action-btn" id="copy" type="button" aria-label="Copy full component">
+                    <i class="ri-file-copy-line" aria-hidden="true"></i> Copy full component
+                  </button>
+                </div>
+              </div>
+              <div class="code-toolbar">
+                <div class="code-tabs" id="codeTabs" role="tablist" aria-label="Component code language">
+                  <button class="code-tab" id="codeTabHtml" type="button" role="tab" data-code-tab="html"
+                    aria-selected="true" aria-controls="codePanel">HTML</button>
+                  <button class="code-tab" id="codeTabCss" type="button" role="tab" data-code-tab="css"
+                    aria-selected="false" aria-controls="codePanel" tabindex="-1">CSS</button>
+                  <button class="code-tab" id="codeTabJs" type="button" role="tab" data-code-tab="js"
+                    aria-selected="false" aria-controls="codePanel" tabindex="-1">JavaScript</button>
+                </div>
+                <button class="b sm code-tab-copy" id="copyTab" type="button" aria-label="Copy HTML code">
+                  <i class="ri-file-copy-line" aria-hidden="true" id="copyTabIcon"></i>
+                  <span id="copyTabLabel">Copy HTML</span>
+                </button>
+              </div>
+              <pre id="codePanel" tabindex="0" role="tabpanel"
+                aria-labelledby="codeTabHtml"><code id="code-out"></code></pre>
             </div>
-            <p id="componentVideoStatus" role="status"></p>
-            <video id="componentMotionVideo" autoplay controls muted loop playsinline preload="none" hidden></video>
           </section>
 
           <!-- Controls: text / options (always available) -->
@@ -1067,37 +1091,6 @@
                 <div id="hint"></div>
               </div>
             </div>
-          </section>
-
-          <!-- Code view: tabbed generated code + actions -->
-          <section class="detail-view card" id="codeView" data-view="code" hidden>
-            <div class="card-head code-header">
-              <h2 id="codetitle">Generated Code</h2>
-              <div class="code-actions">
-                <button class="b sm code-action-btn" id="exportComponent" type="button" aria-label="Export component HTML file" title="Export standalone HTML file">
-                  <i class="ri-download-2-line" aria-hidden="true"></i> Export HTML
-                </button>
-                <button class="b sm code-action-btn" id="copy" type="button" aria-label="Copy full component">
-                  <i class="ri-file-copy-line" aria-hidden="true"></i> Copy full component
-                </button>
-              </div>
-            </div>
-            <div class="code-toolbar">
-              <div class="code-tabs" id="codeTabs" role="tablist" aria-label="Component code language">
-                <button class="code-tab" id="codeTabHtml" type="button" role="tab" data-code-tab="html"
-                  aria-selected="true" aria-controls="codePanel">HTML</button>
-                <button class="code-tab" id="codeTabCss" type="button" role="tab" data-code-tab="css"
-                  aria-selected="false" aria-controls="codePanel" tabindex="-1">CSS</button>
-                <button class="code-tab" id="codeTabJs" type="button" role="tab" data-code-tab="js"
-                  aria-selected="false" aria-controls="codePanel" tabindex="-1">JavaScript</button>
-              </div>
-              <button class="b sm code-tab-copy" id="copyTab" type="button" aria-label="Copy HTML code">
-                <i class="ri-file-copy-line" aria-hidden="true" id="copyTabIcon"></i>
-                <span id="copyTabLabel">Copy HTML</span>
-              </button>
-            </div>
-            <pre id="codePanel" tabindex="0" role="tabpanel"
-              aria-labelledby="codeTabHtml"><code id="code-out"></code></pre>
           </section>
         </div>
       </div>
