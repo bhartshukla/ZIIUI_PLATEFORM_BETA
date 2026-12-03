@@ -38,17 +38,23 @@ test('component detail switches Preview and Code in one container without mapped
   await expect(header.locator('.view-toggle')).toHaveCount(1);
   await expect(header.locator('.view-tab')).toHaveCount(2);
   await expect(header.locator('#previewOpenWindow')).toBeVisible();
+  await expect(header.locator('.preview-controls > *')).toHaveCount(2);
+  await expect(header.locator('.preview-controls > *').nth(0)).toHaveAttribute('id', 'previewOpenWindow');
+  await expect(header.locator('.preview-controls > *').nth(1)).toHaveAttribute('id', 'viewToggle');
   await expect(viewer.locator('#frame')).toBeVisible();
+  await expect(page.locator('#previewFullscreen, #stageExitFs')).toHaveCount(0);
   await expect(page.locator('#componentMotionVideo')).toHaveCount(0);
   await expect(page.locator('.component-motion-preview')).toHaveCount(0);
   await expect(page.locator('#componentDetail video')).toHaveCount(0);
 
+  expect(await header.locator('.view-toggle').evaluate((el) => getComputedStyle(el, '::before').transitionDuration)).toBe('0.18s');
   await page.locator('#viewTabCode').click();
   await expect(viewer.locator('#previewView')).toBeHidden();
   await expect(viewer.locator('#codeView')).toBeVisible();
   await expect(header.locator('.view-toggle')).toBeVisible();
   await expect(header.locator('#previewOpenWindow')).toBeVisible();
-  await expect(header.locator('#previewFullscreen')).toBeHidden();
+  await expect(header.locator('.view-toggle')).toHaveAttribute('data-active', 'code');
+  await expect.poll(async () => header.locator('.view-toggle').evaluate((el) => getComputedStyle(el, '::before').transform)).not.toBe('none');
   await expect(viewer.locator('#code-out')).toContainText('DOCTYPE');
   await expect(page.locator('#componentViewContainer')).toHaveCount(1);
   await expect(page.locator('#componentDetail video')).toHaveCount(0);
@@ -56,11 +62,50 @@ test('component detail switches Preview and Code in one container without mapped
   await page.locator('#viewTabPreview').click();
   await expect(viewer.locator('#previewView')).toBeVisible();
   await expect(viewer.locator('#codeView')).toBeHidden();
+  await expect(header.locator('.view-toggle')).toHaveAttribute('data-active', 'preview');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#viewTabCode').click();
+  await expect(header.locator('.view-toggle')).toHaveAttribute('data-active', 'code');
+  const capsule = await header.locator('.view-toggle').evaluate((el) => ({
+    duration: getComputedStyle(el, '::before').transitionDuration,
+    transform: getComputedStyle(el, '::before').transform,
+  }));
+  expect(capsule.duration).toBe('0s');
+  expect(capsule.transform).not.toBe('none');
 
   await page.goto('/');
   await page.locator('.component-card[data-id="splitsection"] .code-btn').click();
   await expect(page.locator('#componentDetail')).toBeVisible();
   await expect(page.locator('#componentViewContainer #codeView')).toBeVisible();
+});
+
+test('all pages have two-word ZiiUI titles and resolve the shared JPEG favicon', async ({ page }) => {
+  const pages = [
+    { path: '/', title: 'Library ZiiUI' },
+    { path: '/ai.html', title: 'Editor ZiiUI' },
+    { path: '/context.html', title: 'Context ZiiUI' },
+    { path: '/docs.html', title: 'Docs ZiiUI' },
+    { path: '/404.html', title: 'Error ZiiUI' },
+  ];
+
+  for (const entry of pages) {
+    await page.goto(entry.path);
+    await expect(page).toHaveTitle(entry.title);
+    const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
+    expect(favicon).toBe('./favicon_ziiui.jpeg');
+    const response = await page.evaluate(async (href) => {
+      const result = await fetch(href);
+      return { status: result.status, type: result.headers.get('content-type') };
+    }, favicon);
+    expect(response.status).toBe(200);
+    expect(response.type).toContain('image/jpeg');
+  }
+
+  await page.goto('/?component=blockreveal');
+  await expect(page).toHaveTitle('Library ZiiUI');
+  await page.goto('/?component=unknown-component');
+  await expect(page).toHaveTitle('Error ZiiUI');
 });
 
 test('component detail remains compact and usable across desktop, tablet, and mobile', async ({ page }) => {

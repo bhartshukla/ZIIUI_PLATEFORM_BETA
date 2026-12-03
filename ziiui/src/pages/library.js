@@ -8,10 +8,10 @@ import { consumePendingMarker } from '../ai/request.js';
 import { buildNav, applySearch, openSidebar, closeSidebar, shuffleComponents } from './library/nav.js';
 import {
   selectEffect, showDiscovery, showMissingComponent, rebuild, replay,
-  onInput, onCopy, handleCodeTabEvent, onCopyTab, toggleFullscreen,
-  isFullscreen, updateFullscreenUI, setView, openInNewWindow
+  onInput, onCopy, handleCodeTabEvent, onCopyTab, setView, openInNewWindow
 } from './library/viewer.js';
 import { initAIPanel, announceInterruptedRequest, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
+import { initAIMascot } from './library/ai-mascot.js';
 
 function wire() {
   const on = (id, evt, fn) => { const n = $(id); if (n) {n.addEventListener(evt, fn);} };
@@ -38,8 +38,6 @@ function wire() {
   on('replay', 'click', guard(replay, 'replay'));
   on('previewReset', 'click', guard(replay, 'previewReset'));
   on('restoreOriginalBtn', 'click', guard(resetToOriginal, 'restoreOriginal'));
-  on('previewFullscreen', 'click', guard(toggleFullscreen, 'toggleFullscreen'));
-  on('stageExitFs', 'click', guard(toggleFullscreen, 'stageExitFs'));
   on('viewTabPreview', 'click', () => setView('preview'));
   on('viewTabCode', 'click', () => setView('code'));
   on('previewOpenWindow', 'click', guard(openInNewWindow, 'openInNewWindow'));
@@ -127,11 +125,6 @@ function wire() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (isFullscreen()) {
-        e.preventDefault();
-        toggleFullscreen();
-        return;
-      }
       const side = $('sidePanel');
       if (side && side.classList.contains('open')) {closeSidebar();}
     }
@@ -156,11 +149,6 @@ function wire() {
       placeSearch();
       if (window.innerWidth > 900) {closeSidebar();}
     });
-  });
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && isFullscreen()) {
-      updateFullscreenUI(false);
-    }
   });
   window.addEventListener('popstate', () => openCurrentRoute());
   closeSidebar();
@@ -193,6 +181,7 @@ function boot() {
     );
   } catch (err) { report(err, 'buildNav'); }
   try { initAIPanel(); } catch (err) { report(err, 'initAIPanel'); }
+  try { initAIMascot(); } catch (err) { report(err, 'initAIMascot'); }
   try { wire(); } catch (err) { report(err, 'wire'); }
   try { applyThemeIcon(); } catch (err) { report(err, 'theme'); }
 

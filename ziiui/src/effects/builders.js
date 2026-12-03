@@ -25,7 +25,7 @@ export function buildDoc(opts = {}) {
     '<head>',
     '<meta charset="UTF-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>${  esc(opts.title || 'ziiui — Effect')  }</title>`
+    `<title>${  esc(opts.title || 'Effect ZiiUI')  }</title>`
   ];
   if (opts.head && opts.head.length) {parts.push(...opts.head);}
   parts.push('<style>', indent(opts.css || ''), '</style>', '</head>', '<body>', '', opts.body || '');
@@ -37,7 +37,7 @@ export function buildDoc(opts = {}) {
 /* ---------- page shapes ---------- */
 export function textPage(css, js) {
   return buildDoc({
-    title: 'ziiui — Text Effect',
+    title: 'Text ZiiUI',
     css: `${tpl('base.css')  }\n${  css}`,
     body: '<p id="t">__TEXT__</p>',
     js: js === null ? null : fill(tpl('wrap.js'), { BODY: indent(js) })
@@ -48,7 +48,7 @@ export async function textPageAsync(css, js) {
   const baseCss = await loadTemplate('base.css');
   const wrapJs = await loadTemplate('wrap.js');
   return buildDoc({
-    title: 'ziiui — Text Effect',
+    title: 'Text ZiiUI',
     css: `${baseCss  }\n${  css}`,
     body: '<p id="t">__TEXT__</p>',
     js: js === null ? null : fill(wrapJs, { BODY: indent(js) })
@@ -56,7 +56,7 @@ export async function textPageAsync(css, js) {
 }
 
 export function fullPage(css, bodyHtml, js, head) {
-  return buildDoc({ title: 'ziiui — Effect', head: head || [], css, body: bodyHtml, js });
+  return buildDoc({ title: 'Effect ZiiUI', head: head || [], css, body: bodyHtml, js });
 }
 
 /** A full page whose css/html/js live in templates/<name>.{css,html,js}. */

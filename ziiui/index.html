@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ziiui - Creative Web Effects, Motion & Interactive Components</title>
+  <title>Library ZiiUI</title>
   <meta name="description"
     content="ziiui — production-ready creative web effects, cursor animations, motion design and WebGL shaders. Copy-paste standalone code.">
   <meta name="theme-color" content="#000000">
@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ziiui - Creative Web Effects, Motion & Interactive Components">
   <meta name="twitter:description" content="ziiui — production-ready creative web effects, cursor animations, motion design and WebGL shaders. Copy-paste standalone code.">
 
-  <link rel="icon" href="/favicon.svg">
+  <link rel="icon" href="./favicon_ziiui.jpeg" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -976,17 +976,13 @@
                 <h2 id="pname"></h2>
               </div>
               <div class="preview-controls">
-                <div class="view-toggle" role="group" aria-label="Component detail view">
-                  <button class="view-tab is-active" id="viewTabPreview" type="button" role="tab" data-view="preview" aria-selected="true" aria-controls="componentViewContainer"><i class="ri-eye-line" aria-hidden="true"></i> Preview</button>
-                  <button class="view-tab" id="viewTabCode" type="button" role="tab" data-view="code" aria-selected="false" aria-controls="componentViewContainer">Code</button>
-                </div>
                 <button class="b sm preview-action-btn" id="previewOpenWindow" type="button" aria-label="Open component in a new window" title="Open in new window">
                   <i class="ri-external-link-line" aria-hidden="true"></i> Open in new window
                 </button>
-                <button class="b sm preview-action-btn" id="previewFullscreen" type="button" aria-label="Toggle fullscreen preview" title="Fullscreen preview">
-                  <i class="ri-fullscreen-line" aria-hidden="true" id="previewFsIcon"></i>
-                  <span id="previewFsLabel">Fullscreen</span>
-                </button>
+                <div class="view-toggle" id="viewToggle" data-active="preview" role="group" aria-label="Component detail view">
+                  <button class="view-tab is-active" id="viewTabPreview" type="button" role="tab" data-view="preview" aria-selected="true" aria-controls="componentViewContainer"><i class="ri-eye-line" aria-hidden="true"></i> Preview</button>
+                  <button class="view-tab" id="viewTabCode" type="button" role="tab" data-view="code" aria-selected="false" aria-controls="componentViewContainer">Code</button>
+                </div>
               </div>
             </div>
             <div id="previewView" data-view="preview">
@@ -996,10 +992,6 @@
                   <span>Loading preview…</span>
                 </div>
                 <iframe id="frame" title="Effect preview" sandbox="allow-scripts"></iframe>
-                <button class="stage-exit-fs" id="stageExitFs" type="button" aria-label="Exit fullscreen" hidden>
-                  <i class="ri-fullscreen-exit-line" aria-hidden="true"></i>
-                  <span>Exit Fullscreen</span>
-                </button>
               </div>
               <div class="preview-meta-bar">
                 <div class="pfoot" id="pnote"></div>
@@ -1091,14 +1083,16 @@
   <button class="ai-fab" id="aiFab" type="button" aria-label="Edit current component with AI" aria-expanded="false"
     aria-controls="aiPanel" title="Edit with AI" data-tooltip="Edit with AI" hidden>
     <span class="ai-fab-icon-wrap" aria-hidden="true">
-      <svg class="ai-fab-icon" viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
-        <!-- 4-point AI sparkle -->
-        <path class="ai-spark" d="M8.5 2C8.5 5.5 5.8 8.2 2.5 8.5C5.8 8.8 8.5 11.5 8.5 15C8.5 11.5 11.2 8.8 14.5 8.5C11.2 8.2 8.5 5.5 8.5 2Z" />
-        <!-- Secondary micro sparkle -->
-        <path class="ai-spark-small" d="M14.5 2C14.5 3.2 13.7 4.2 12.5 4.5C13.7 4.8 14.5 5.8 14.5 7C14.5 5.8 15.3 4.8 16.5 4.5C15.3 4.2 14.5 3.2 14.5 2Z" opacity="0.8" />
-        <!-- Cursor pointer aimed at sparkle -->
-        <path class="ai-cursor" d="M10.8 10.8L10.8 17.5L12.7 15.6L14.7 19.5L16.2 18.7L14.2 14.8L16.8 14.8L10.8 10.8Z" />
-      </svg>
+      <span class="ai-orb" id="aiOrb">
+        <span class="ai-orb-core"></span>
+        <span class="ai-orb-caustics"></span>
+        <span class="ai-orb-eyes" id="aiOrbEyes">
+          <span class="ai-orb-eye ai-orb-eye--left"></span>
+          <span class="ai-orb-eye ai-orb-eye--right"></span>
+        </span>
+        <span class="ai-orb-specular"></span>
+        <span class="ai-orb-rim"></span>
+      </span>
     </span>
     <span class="ai-fab-label">Edit with AI</span>
   </button>

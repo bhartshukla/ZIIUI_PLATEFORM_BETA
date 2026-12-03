@@ -59,6 +59,13 @@ describe('effects registry', () => {
 });
 
 describe('effect document generation', () => {
+  it('uses standardized two-word titles for effect and text documents', async () => {
+    const effectHtml = await BY_ID.blockreveal.codeAsync();
+    const textHtml = await BY_ID.effect.codeAsync();
+    expect(effectHtml).toContain('<title>Effect ZiiUI</title>');
+    expect(textHtml).toContain('<title>Text ZiiUI</title>');
+  });
+
   it.each(EFFECTS.map((e) => [e.id, e]))('generates a complete standalone document for %s', async (_id, effect) => {
     const html = effect.opts ? await effect.codeAsync('char', 'fade') : await effect.codeAsync();
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true);

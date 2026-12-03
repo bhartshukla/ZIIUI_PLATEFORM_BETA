@@ -938,57 +938,6 @@ h2 {
   animation: aiSpin .5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.stage {
-  position: relative;
-}
-
-.stage.is-fullscreen {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 100000 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
-  background: var(--bg) !important;
-  border-radius: 0 !important;
-}
-
-.stage.is-fullscreen iframe {
-  width: 100% !important;
-  height: 100% !important;
-  max-height: 100vh !important;
-}
-
-.stage-exit-fs {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  z-index: 100001;
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  padding: .5rem .95rem;
-  border-radius: 999px;
-  background: rgba(5, 6, 8, 0.85);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  font-size: .8rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  transition: transform .15s ease, background .15s ease;
-}
-
-.stage-exit-fs:hover {
-  background: rgba(17, 21, 27, 0.95);
-  transform: scale(1.04);
-}
-
-body.preview-fullscreen-active {
-  overflow: hidden !important;
-}
-
 .preview-meta-bar {
   display: flex;
   align-items: center;
@@ -1322,7 +1271,7 @@ pre::-webkit-scrollbar-track {
   white-space: nowrap
 }
 
-/* ---------- Distinctive "AI Spark + Cursor" Floating Action Pill ---------- */
+/* ---------- Animated 3D AI Orb Mascot Floating Action Pill ---------- */
 .ai-fab {
   position: fixed;
   right: clamp(1rem, 2vw, 1.75rem);
@@ -1331,14 +1280,14 @@ pre::-webkit-scrollbar-track {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  width: 46px;
-  height: 46px;
-  padding: 0 13px;
+  width: 56px;
+  height: 56px;
+  padding: 0 8px;
   border-radius: 9999px;
-  background: #0D1B35;
+  background: #0B152A;
   color: #F5F7FA;
-  border: 1px solid #1B5D96;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 0 8px rgba(33, 150, 255, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 0 14px rgba(33, 150, 255, 0.28);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1365,129 +1314,151 @@ pre::-webkit-scrollbar-track {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   position: relative;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ai-fab-icon-wrap::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
+/* 3D Glossy Transparent Glass-Like Spherical Orb */
+.ai-orb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1px dashed rgba(49, 184, 255, 0.5);
-  opacity: 0.6;
-  animation: ai-orbit-spin 6s linear infinite;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, #38BDF8 0%, #0284C7 34%, #0B2E78 70%, #030B21 100%);
+  box-shadow:
+    0 0 10px rgba(56, 189, 248, 0.55),
+    0 0 18px rgba(168, 85, 247, 0.28),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.8),
+    inset 0 -3px 6px rgba(168, 85, 247, 0.45);
+  animation: ai-orb-float 4.5s ease-in-out infinite, ai-orb-breathe 4.5s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  will-change: transform, box-shadow;
+}
+
+/* Deep blue and cyan internal core */
+.ai-orb-core {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(56, 189, 248, 0.72) 0%, rgba(14, 165, 233, 0.25) 45%, transparent 72%),
+    radial-gradient(circle at 30% 25%, rgba(186, 230, 253, 0.42) 0%, transparent 50%);
   pointer-events: none;
-  transition: opacity 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-@keyframes ai-orbit-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+/* Subtle purple and pink internal glass reflections */
+.ai-orb-caustics {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 78% 78%, rgba(168, 85, 247, 0.65) 0%, transparent 52%),
+    radial-gradient(circle at 22% 80%, rgba(236, 72, 153, 0.45) 0%, transparent 48%),
+    radial-gradient(circle at 82% 24%, rgba(192, 132, 252, 0.38) 0%, transparent 42%);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
-.ai-fab-icon {
-  width: 20px;
-  height: 20px;
+/* Smooth reflective glass outer surface & drifting highlight */
+.ai-orb-specular {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  width: 17px;
+  height: 9.5px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.08) 100%);
+  transform: rotate(-24deg);
+  filter: blur(0.3px);
+  animation: ai-orb-sheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ai-orb-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    inset -2px -2px 5px rgba(236, 72, 153, 0.25);
+  pointer-events: none;
+}
+
+/* Two simple white eyes inside the orb */
+.ai-orb-eyes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5.5px;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ai-orb-eye {
   display: block;
-  overflow: visible;
-  color: var(--fg);
-}
-
-.ai-spark {
-  transform-origin: 8.5px 8.5px;
-  transform-box: view-box;
-  animation: ai-spark-idle 4s ease-in-out infinite;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 4.2px;
+  height: 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.9), 0 0 7px rgba(125, 211, 252, 0.65);
+  transform-origin: center center;
+  transition: transform 0.11s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform;
 }
 
-.ai-spark-small {
-  transform-origin: 14.5px 4.5px;
-  transform-box: view-box;
-  animation: ai-spark-small-idle 4s ease-in-out -0.5s infinite;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.04s, opacity 0.25s ease;
-  will-change: transform, opacity;
+.ai-orb-eye.is-blinking {
+  transform: scaleY(0.08);
 }
 
-.ai-cursor {
-  animation: ai-cursor-idle 4s ease-in-out -0.2s infinite;
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-.ai-fab-icon {
-  animation: ai-fab-scale 3s ease-in-out infinite;
-}
-
-@keyframes ai-fab-scale {
-  0%, 100% { transform: scale(1); }
-  25% { transform: scale(1.5); }
-  50% { transform: scale(0.5); }
-  75% { transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-fab-icon {
-    animation: none !important;
-  }
-}
-
-/* Coordinated Celestial Constellation Idle Animation:
-   - 4-point sparkle floats in a gentle rounded circular orbit with organic rotation & scale morphing
-   - Secondary sparkle moves in a miniature celestial orbit around the main sparkle
-   - Cursor pointer glides smoothly toward the sparkle in natural interaction
-   - 4s continuous cycle with organic phase offsets */
-@keyframes ai-spark-idle {
+@keyframes ai-orb-float {
   0%, 100% {
-    transform: translate(0px, 0px) rotate(0deg) scale(1);
-  }
-  25% {
-    transform: translate(0.4px, -0.5px) rotate(3deg) scale(1.03);
+    transform: translateY(0px);
   }
   50% {
-    transform: translate(0px, -0.9px) rotate(6.5deg) scale(1.055);
-  }
-  75% {
-    transform: translate(-0.4px, -0.4px) rotate(3deg) scale(1.025);
+    transform: translateY(-1.5px);
   }
 }
 
-@keyframes ai-spark-small-idle {
+@keyframes ai-orb-breathe {
   0%, 100% {
-    transform: translate(0px, 0px) rotate(0deg) scale(1);
-    opacity: 0.8;
-  }
-  25% {
-    transform: translate(-0.7px, 0.5px) rotate(-6deg) scale(1.05);
-    opacity: 0.95;
+    box-shadow:
+      0 0 9px rgba(56, 189, 248, 0.5),
+      0 0 16px rgba(168, 85, 247, 0.24),
+      inset 0 1.5px 3px rgba(255, 255, 255, 0.8),
+      inset 0 -3px 6px rgba(168, 85, 247, 0.42);
   }
   50% {
-    transform: translate(-0.3px, 1.1px) rotate(-12deg) scale(1.08);
+    box-shadow:
+      0 0 13px rgba(56, 189, 248, 0.78),
+      0 0 22px rgba(168, 85, 247, 0.42),
+      inset 0 1.5px 3px rgba(255, 255, 255, 0.88),
+      inset 0 -3px 6px rgba(236, 72, 153, 0.48);
+  }
+}
+
+@keyframes ai-orb-sheen {
+  0%, 100% {
+    transform: rotate(-24deg) translate(0px, 0px);
+    opacity: 0.92;
+  }
+  50% {
+    transform: rotate(-18deg) translate(2px, 0.8px);
     opacity: 1;
   }
-  75% {
-    transform: translate(0.5px, 0.6px) rotate(-6deg) scale(1.02);
-    opacity: 0.85;
-  }
 }
 
-@keyframes ai-cursor-idle {
-  0%, 100% {
-    transform: translate(0, 0);
-  }
-  30% {
-    transform: translate(-0.4px, -0.35px);
-  }
-  55% {
-    transform: translate(-0.85px, -0.8px);
-  }
-  80% {
-    transform: translate(-0.45px, -0.4px);
-  }
+.ai-orb.is-tab-hidden,
+.ai-orb.is-tab-hidden .ai-orb-specular {
+  animation-play-state: paused !important;
 }
 
 .ai-fab-label {
@@ -1507,44 +1478,23 @@ pre::-webkit-scrollbar-track {
 
 .ai-fab:hover,
 .ai-fab:focus-visible {
-  width: 144px;
-  padding: 0 16px 0 13px;
-  gap: 8px;
-  background: #112347;
-  border-color: #31B8FF;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(33, 150, 255, 0.35);
+  width: 156px;
+  padding: 0 16px 0 8px;
+  gap: 10px;
+  background: #102144;
+  border-color: #38BDF8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 18px rgba(56, 189, 248, 0.42);
   transform: translateY(-2px);
 }
 
-.ai-fab:hover .ai-fab-icon-wrap,
-.ai-fab:focus-visible .ai-fab-icon-wrap {
+.ai-fab:hover .ai-orb,
+.ai-fab:focus-visible .ai-orb {
   transform: scale(1.08);
-}
-
-.ai-fab:hover .ai-fab-icon-wrap::before,
-.ai-fab:focus-visible .ai-fab-icon-wrap::before {
-  opacity: 1;
-  border-color: #31B8FF;
-  box-shadow: 0 0 8px rgba(49, 184, 255, 0.6);
-}
-
-.ai-fab:hover .ai-spark,
-.ai-fab:focus-visible .ai-spark {
-  animation: none;
-  transform: rotate(18deg) scale(1.1);
-}
-
-.ai-fab:hover .ai-spark-small,
-.ai-fab:focus-visible .ai-spark-small {
-  animation: none;
-  transform: rotate(-22deg) scale(1.2);
-  opacity: 1;
-}
-
-.ai-fab:hover .ai-cursor,
-.ai-fab:focus-visible .ai-cursor {
-  animation: none;
-  transform: translate(-1.5px, -1.5px);
+  box-shadow:
+    0 0 15px rgba(56, 189, 248, 0.85),
+    0 0 24px rgba(168, 85, 247, 0.5),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 6px rgba(236, 72, 153, 0.5);
 }
 
 .ai-fab:hover .ai-fab-label,
@@ -1558,98 +1508,56 @@ pre::-webkit-scrollbar-track {
   transform: translateY(0) scale(0.98);
 }
 
-.ai-fab:active .ai-spark,
-.ai-fab:active .ai-spark-small {
-  animation: none;
-}
-
-.ai-fab:active .ai-cursor {
-  animation: none;
-  transform: translate(-2px, -2px) scale(0.95);
-}
-
 .ai-fab:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 3px;
 }
 
 .ai-fab.is-open {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: var(--bg);
+  background: #102144;
+  border-color: #38BDF8;
+  color: #F5F7FA;
 }
 
-.ai-fab.is-open .ai-fab-icon {
-  color: var(--bg);
-}
-
-.ai-fab.is-open .ai-spark {
-  animation: none;
-  transform: rotate(45deg);
-}
-
-.ai-fab.is-open .ai-spark-small,
-.ai-fab.is-open .ai-cursor {
-  animation: none;
-}
-
-.ai-fab.is-open .ai-fab-label {
-  color: var(--bg);
+.ai-fab.is-open .ai-orb {
+  box-shadow:
+    0 0 14px rgba(56, 189, 248, 0.8),
+    0 0 22px rgba(168, 85, 247, 0.45),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(168, 85, 247, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ai-fab,
-  .ai-fab-icon,
-  .ai-spark,
-  .ai-spark-small,
-  .ai-cursor,
+  .ai-orb,
+  .ai-orb-specular,
+  .ai-orb-eyes,
+  .ai-orb-eye,
   .ai-fab-label,
-  .ai-fab-icon-wrap::before,
-  .ai-fab.is-processing .ai-fab-icon-wrap::before,
-  .ai-fab.is-processing .ai-spark {
+  .ai-fab.is-processing .ai-orb {
     animation: none !important;
     transition: none !important;
     transform: none !important;
   }
-  .ai-fab:hover .ai-spark,
-  .ai-fab:focus-visible .ai-spark,
-  .ai-fab:hover .ai-spark-small,
-  .ai-fab:focus-visible .ai-spark-small,
-  .ai-fab:hover .ai-cursor,
-  .ai-fab:focus-visible .ai-cursor {
-    animation: none !important;
-    transform: none !important;
-  }
 }
 
-
-
 .ai-fab.is-processing {
-  border-color: #31B8FF;
+  border-color: #38BDF8;
   box-shadow: 0 0 20px rgba(33, 150, 255, 0.6), inset 0 0 8px rgba(33, 150, 255, 0.25);
 }
 
-.ai-fab.is-processing .ai-fab-icon-wrap::before {
-  animation: ai-orbit-spin 1.2s linear infinite;
-  border-color: #31B8FF;
-  border-style: solid;
-  border-top-color: #ffffff;
-  opacity: 1;
-  box-shadow: 0 0 10px rgba(49, 184, 255, 0.8);
+.ai-fab.is-processing .ai-orb {
+  animation: ai-orb-processing 1.2s ease-in-out infinite;
 }
 
-.ai-fab.is-processing .ai-spark {
-  animation: ai-processing-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes ai-processing-pulse {
+@keyframes ai-orb-processing {
   0%, 100% {
     transform: scale(1);
     filter: brightness(1);
   }
   50% {
-    transform: scale(1.12);
-    filter: brightness(1.35) drop-shadow(0 0 6px rgba(49, 184, 255, 0.9));
+    transform: scale(1.09);
+    filter: brightness(1.25);
   }
 }
 
@@ -3207,8 +3115,8 @@ pre {
   .ai-fab {
     right: max(1rem, env(safe-area-inset-right));
     bottom: max(1rem, env(safe-area-inset-bottom));
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
     padding: 0;
     border-radius: 50%;
     justify-content: center;
@@ -4796,17 +4704,43 @@ pre {
 
 /* Component detail view toggle (Preview | Code) — compact pill-shaped segmented control */
 .view-toggle {
-  display: flex;
-  gap: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, 88px);
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  padding: 1px;
+  padding: 2px;
   width: fit-content;
   min-height: 0;
 }
+
+.view-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 2px);
+  border-radius: 5px;
+  background: var(--surface-hover);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+  pointer-events: none;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+}
+
+.view-toggle[data-active="code"]::before {
+  transform: translateX(100%);
+}
+
 .view-tab {
-  flex: none;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   min-height: 32px;
   padding: .2rem .55rem;
   border: 0;
@@ -4818,21 +4752,17 @@ pre {
   font-weight: 650;
   cursor: pointer;
   white-space: nowrap;
-  transition: background .18s ease, color .18s ease;
+  transition: color .18s ease;
 }
 .view-tab:hover {
-  background: var(--surface-hover);
   color: var(--text-primary);
 }
-.view-tab.is-active,
 .view-tab[aria-selected="true"] {
-  background: var(--surface-hover);
   color: var(--text-primary);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .view-tab:focus-visible {
   outline: 2px solid var(--accent-border);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .detail-view {
@@ -5161,7 +5091,6 @@ pre {
 }
 
 .preview-action-btn:focus-visible,
-.stage-exit-fs:focus-visible,
 .code-tab-copy:focus-visible,
 .code-action-btn:focus-visible,
 .ai-restore-btn:focus-visible {
@@ -5178,9 +5107,8 @@ pre {
   .preview-spin,
   .ai-spin,
   .ai-draft-badge,
-  .ai-spark,
-  .ai-spark-small,
-  .ai-cursor,
+  .ai-orb,
+  .ai-orb-specular,
   .preview-action-btn.is-active i.ri-refresh-line {
     animation: none !important;
     background-position: 50% 0;
@@ -5191,12 +5119,16 @@ pre {
   .component-card-visual,
   .ai-fab,
   .ai-fab::after,
-  .ai-spark,
-  .ai-spark-small,
-  .ai-cursor,
+  .ai-orb,
+  .ai-orb-eyes,
+  .ai-orb-eye,
   .preview-action-btn,
-  .stage-exit-fs {
+  .view-tab {
     transform: none !important;
+    transition: none !important;
+  }
+
+  .view-toggle::before {
     transition: none !important;
   }
 }

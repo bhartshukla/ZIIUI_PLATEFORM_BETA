@@ -1,117 +1,111 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { initAIMascot } from '../src/pages/library/ai-mascot.js';
 
-describe('Floating AI Button Idle Animation & Interactions', () => {
+describe('Animated 3D AI Orb Mascot (#aiFab)', () => {
   const cssPath = resolve(__dirname, '../src/styles/style.css');
   const htmlPath = resolve(__dirname, '../index.html');
   const css = readFileSync(cssPath, 'utf-8');
   const html = readFileSync(htmlPath, 'utf-8');
 
-  it('defines coordinated continuous idle animations with 3-5s cycle and organic phase offsets', () => {
-    // Check .ai-spark has 4s idle animation
-    expect(css).toMatch(/\.ai-spark\s*\{[^}]*animation:\s*ai-spark-idle\s+4s\s+ease-in-out\s+infinite/);
-    // Check .ai-cursor has 4s idle animation with phase offset
-    expect(css).toMatch(/\.ai-cursor\s*\{[^}]*animation:\s*ai-cursor-idle\s+4s\s+ease-in-out\s+-0\.2s\s+infinite/);
-    // Check .ai-spark-small has 4s idle animation with celestial phase offset
-    expect(css).toMatch(/\.ai-spark-small\s*\{[^}]*animation:\s*ai-spark-small-idle\s+4s\s+ease-in-out\s+-0\.5s\s+infinite/);
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `
+      <button class="ai-fab" id="aiFab" type="button" aria-label="Edit current component with AI">
+        <span class="ai-fab-icon-wrap" aria-hidden="true">
+          <span class="ai-orb" id="aiOrb">
+            <span class="ai-orb-core"></span>
+            <span class="ai-orb-caustics"></span>
+            <span class="ai-orb-eyes" id="aiOrbEyes">
+              <span class="ai-orb-eye ai-orb-eye--left"></span>
+              <span class="ai-orb-eye ai-orb-eye--right"></span>
+            </span>
+            <span class="ai-orb-specular"></span>
+            <span class="ai-orb-rim"></span>
+          </span>
+        </span>
+        <span class="ai-fab-label">Edit with AI</span>
+      </button>
+    `;
   });
 
-  it('animates four-point sparkle with rounded orbital floating movement and organic rotation/scale morphing', () => {
-    const match = css.match(/@keyframes\s+ai-spark-idle\s*\{([\s\S]*?)\n\}/);
-    expect(match).toBeTruthy();
-    const keyframesBody = match[1];
-
-    expect(keyframesBody).toMatch(/0%,\s*100%\s*\{\s*transform:\s*translate\(0(?:px)?,\s*0(?:px)?\)\s+rotate\(0deg\)\s+scale\(1\);/);
-
-    // Verifies gentle circular orbit coordinates
-    expect(keyframesBody).toMatch(/25%\s*\{\s*transform:\s*translate\([0-9.]+px,\s*-[0-9.]+px\)/);
-    expect(keyframesBody).toMatch(/75%\s*\{\s*transform:\s*translate\(-[0-9.]+px,\s*-[0-9.]+px\)/);
-
-    // Verifies rotation (~5-8 deg) and scale pulse (1.0 - 1.06)
-    const midMatch = keyframesBody.match(/50%\s*\{\s*transform:\s*translate\([^)]+\)\s+rotate\(([0-9.]+)deg\)\s+scale\(([0-9.]+)\);/);
-    expect(midMatch).toBeTruthy();
-    const rotation = parseFloat(midMatch[1]);
-    const scale = parseFloat(midMatch[2]);
-
-    expect(rotation).toBeGreaterThanOrEqual(5);
-    expect(rotation).toBeLessThanOrEqual(8);
-    expect(scale).toBeGreaterThanOrEqual(1.0);
-    expect(scale).toBeLessThanOrEqual(1.06);
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.innerHTML = '';
   });
 
-  it('animates smaller sparkle in a miniature rounded celestial orbit around the main sparkle', () => {
-    const match = css.match(/@keyframes\s+ai-spark-small-idle\s*\{([\s\S]*?)\n\}/);
-    expect(match).toBeTruthy();
-    const keyframesBody = match[1];
-
-    // Traces rounded orbit around main sparkle
-    expect(keyframesBody).toMatch(/25%\s*\{\s*transform:\s*translate\(-?[0-9.]+px,\s*-?[0-9.]+px\)/);
-    expect(keyframesBody).toMatch(/50%\s*\{\s*transform:\s*translate\(-?[0-9.]+px,\s*-?[0-9.]+px\)/);
-    expect(keyframesBody).toMatch(/75%\s*\{\s*transform:\s*translate\(-?[0-9.]+px,\s*-?[0-9.]+px\)/);
-    expect(keyframesBody).toContain('opacity: 1');
+  it('replaces the old sparkle/cursor icon with the 3D glass orb mascot markup in index.html', () => {
+    expect(html).toContain('id="aiFab"');
+    expect(html).toContain('class="ai-fab"');
+    expect(html).toContain('aria-label="Edit current component with AI"');
+    expect(html).toContain('id="aiOrb"');
+    expect(html).toContain('class="ai-orb"');
+    expect(html).toContain('id="aiOrbEyes"');
+    expect(html).toContain('class="ai-orb-eye ai-orb-eye--left"');
+    expect(html).toContain('class="ai-orb-eye ai-orb-eye--right"');
+    expect(html).toContain('class="ai-fab-label"');
+    expect(html).not.toContain('class="ai-spark"');
+    expect(html).not.toContain('class="ai-cursor"');
   });
 
-  it('animates cursor gliding smoothly toward the sparkle and returning in coordinated rhythm', () => {
-    const match = css.match(/@keyframes\s+ai-cursor-idle\s*\{([\s\S]*?)\n\}/);
-    expect(match).toBeTruthy();
-    const keyframesBody = match[1];
-
-    expect(keyframesBody).toMatch(/0%,\s*100%\s*\{\s*transform:\s*translate\(0(?:px)?,\s*0(?:px)?\);/);
-    const transMatch = keyframesBody.match(/55%\s*\{\s*transform:\s*translate\((-?[0-9.]+)px,\s*(-?[0-9.]+)px\);/);
-    expect(transMatch).toBeTruthy();
-    const x = Math.abs(parseFloat(transMatch[1]));
-    const y = Math.abs(parseFloat(transMatch[2]));
-    // Movement should be subtle and smooth toward sparkle
-    expect(x).toBeGreaterThan(0.4);
-    expect(x).toBeLessThan(1.5);
-    expect(y).toBeGreaterThan(0.4);
-    expect(y).toBeLessThan(1.5);
+  it('styles the 3D orb with deep blue/cyan core, purple/pink caustics, specular highlight, and white eyes', () => {
+    expect(css).toMatch(/\.ai-orb\s*\{[^}]*border-radius:\s*50%/);
+    expect(css).toMatch(/\.ai-orb\s*\{[^}]*animation:\s*ai-orb-float\s+4\.5s\s+ease-in-out\s+infinite,\s*ai-orb-breathe\s+4\.5s\s+ease-in-out\s+infinite/);
+    expect(css).toMatch(/\.ai-orb-caustics\s*\{[^}]*rgba\(168,\s*85,\s*247/);
+    expect(css).toMatch(/\.ai-orb-caustics\s*\{[^}]*rgba\(236,\s*72,\s*153/);
+    expect(css).toMatch(/\.ai-orb-eye\s*\{[^}]*background:\s*#FFFFFF/);
+    expect(css).toMatch(/\.ai-orb-eye\.is-blinking\s*\{[^}]*transform:\s*scaleY\(0\.08\)/);
   });
 
-  it('keeps button circular shape, size, and position unchanged during idle (no idle animation on .ai-fab itself)', () => {
-    // Extract base .ai-fab definition before any hover/focus
+  it('keeps button circular footprint and expands into Edit with AI pill on hover/focus', () => {
     const baseFabMatch = css.match(/\.ai-fab\s*\{([^}]+)\}/);
     expect(baseFabMatch).toBeTruthy();
     const baseFabBody = baseFabMatch[1];
 
-    // Ensure .ai-fab itself does not run an idle animation or pulse
     expect(baseFabBody).not.toMatch(/animation:/);
-    expect(baseFabBody).toContain('width: 46px');
-    expect(baseFabBody).toContain('height: 46px');
+    expect(baseFabBody).toContain('width: 56px');
+    expect(baseFabBody).toContain('height: 56px');
     expect(baseFabBody).toContain('border-radius: 9999px');
+    expect(css).toMatch(/\.ai-fab:hover,\s*\.ai-fab:focus-visible\s*\{[^}]*width:\s*156px;/);
+    expect(css).toMatch(/\.ai-fab:hover\s+\.ai-orb,\s*\.ai-fab:focus-visible\s+\.ai-orb\s*\{[^}]*transform:\s*scale\(1\.08\)/);
   });
 
-  it('cancels/pauses idle animation smoothly and applies expressive transforms on hover and focus', () => {
-    // Hover/focus on sparkle
-    expect(css).toMatch(/\.ai-fab:(?:hover|focus-visible)[^{]*\.ai-spark[^{]*\{[^}]*animation:\s*none;[^}]*transform:\s*rotate\(18deg\)\s+scale\(1\.1\);/);
-    // Hover/focus on cursor
-    expect(css).toMatch(/\.ai-fab:(?:hover|focus-visible)[^{]*\.ai-cursor[^{]*\{[^}]*animation:\s*none;[^}]*transform:\s*translate\(-1\.5px,\s*-1\.5px\);/);
-    // Button expansion into rounded pill
-    expect(css).toMatch(/\.ai-fab:hover,\s*\.ai-fab:focus-visible\s*\{[^}]*width:\s*144px;/);
-    // Label reveal
-    expect(css).toMatch(/\.ai-fab:hover\s+\.ai-fab-label,\s*\.ai-fab:focus-visible\s+\.ai-fab-label\s*\{[^}]*max-width:\s*95px;\s*opacity:\s*1;/);
+  it('respects prefers-reduced-motion and pauses animations when tab is hidden', () => {
+    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.ai-orb[^}]*animation:\s*none\s*!important/s);
+    expect(css).toMatch(/\.ai-orb\.is-tab-hidden[^{]*\{[^}]*animation-play-state:\s*paused\s*!important/);
   });
 
-  it('stops idle animation when panel is open', () => {
-    expect(css).toMatch(/\.ai-fab\.is-open\s+\.ai-spark\s*\{[^}]*animation:\s*none;[^}]*transform:\s*rotate\(45deg\);/);
-    expect(css).toMatch(/\.ai-fab\.is-open\s+\.ai-cursor\s*\{[^}]*animation:\s*none;/);
-  });
+  it('automatically blinks and looks around on natural intervals, and reacts to pointer hover', () => {
+    const cleanup = initAIMascot(document, {
+      matchMedia: () => ({ matches: false, addEventListener: null, removeEventListener: null })
+    });
 
-  it('respects prefers-reduced-motion by disabling idle animations and transforms', () => {
-    // Check reduced motion block for ai-fab elements
-    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.ai-spark[^}]*animation:\s*none\s*!important/s);
-  });
+    const eyesWrap = document.getElementById('aiOrbEyes');
+    const eyes = Array.from(document.querySelectorAll('.ai-orb-eye'));
+    const fab = document.getElementById('aiFab');
+    const orb = document.getElementById('aiOrb');
 
-  it('retains keyboard accessibility and standard button markup in index.html', () => {
-    expect(html).toContain('id="aiFab"');
-    expect(html).toContain('class="ai-fab"');
-    expect(html).toContain('type="button"');
-    expect(html).toContain('aria-label="Edit current component with AI"');
-    expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain('aria-controls="aiPanel"');
-    expect(html).toContain('class="ai-spark"');
-    expect(html).toContain('class="ai-cursor"');
-    expect(html).toContain('class="ai-fab-label"');
+    // Advance 5 seconds so at least one blink & one gaze occur
+    vi.advanceTimersByTime(5000);
+    expect(eyesWrap.style.transform).toMatch(/translate3d\(/);
+
+    // Mock orb bounding rect for pointer tracking
+    orb.getBoundingClientRect = () => ({ left: 100, top: 100, width: 38, height: 38 });
+    const moveEvt = new Event('pointermove');
+    Object.defineProperty(moveEvt, 'clientX', { value: 165 });
+    Object.defineProperty(moveEvt, 'clientY', { value: 105 });
+    Object.defineProperty(moveEvt, 'pointerType', { value: 'mouse' });
+    fab.dispatchEvent(moveEvt);
+
+    expect(eyesWrap.style.transform).toContain('translate3d(3.60px');
+
+    // Pointer leave returns eyes to center
+    fab.dispatchEvent(new Event('pointerleave'));
+    expect(eyesWrap.style.transform).toBe('translate3d(0.00px, 0.00px, 0)');
+
+    // Eyes are still intact and not stuck blinking
+    expect(eyes.length).toBe(2);
+    cleanup();
   });
 });

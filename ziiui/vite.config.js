@@ -13,7 +13,8 @@ export default defineConfig({
         index: resolve(__dirname, 'index.html'),
         ai: resolve(__dirname, 'ai.html'),
         context: resolve(__dirname, 'context.html'),
-        docs: resolve(__dirname, 'docs.html')
+        docs: resolve(__dirname, 'docs.html'),
+        '404': resolve(__dirname, '404.html')
       }
     }
   },

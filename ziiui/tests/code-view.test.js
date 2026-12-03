@@ -49,10 +49,11 @@ describe('component code tabs', () => {
   it('switches Preview and Code inside one shared viewer container', async () => {
     const { setView } = await import('../src/pages/library/viewer.js');
     document.body.innerHTML = `
-      <button class="view-tab" data-view="preview" aria-selected="true"></button>
-      <button class="view-tab" data-view="code" aria-selected="false"></button>
-      <button id="previewFullscreen"></button>
       <section class="detail-view card" id="componentViewContainer">
+        <div class="view-toggle" id="viewToggle" data-active="preview">
+          <button class="view-tab" data-view="preview" aria-selected="true"></button>
+          <button class="view-tab" data-view="code" aria-selected="false"></button>
+        </div>
         <div id="previewView"></div>
         <div id="codeView" hidden></div>
       </section>
@@ -63,7 +64,7 @@ describe('component code tabs', () => {
     const container = document.querySelector('#componentViewContainer');
     expect(container.querySelector('#previewView').hidden).toBe(true);
     expect(container.querySelector('#codeView').hidden).toBe(false);
-    expect(document.querySelector('#previewFullscreen').hidden).toBe(true);
+    expect(document.querySelector('#viewToggle').dataset.active).toBe('code');
     expect(container.querySelectorAll('.detail-view.card')).toHaveLength(0);
     expect(document.querySelectorAll('.detail-view.card')).toHaveLength(1);
     expect(document.querySelector('.view-tab[data-view="code"]').getAttribute('aria-selected')).toBe('true');
@@ -71,7 +72,7 @@ describe('component code tabs', () => {
     setView('preview');
     expect(container.querySelector('#previewView').hidden).toBe(false);
     expect(container.querySelector('#codeView').hidden).toBe(true);
-    expect(document.querySelector('#previewFullscreen').hidden).toBe(false);
+    expect(document.querySelector('#viewToggle').dataset.active).toBe('preview');
   });
 });
 
@@ -117,36 +118,5 @@ describe('component dependency analysis', () => {
     expect(depsContainer.textContent).toContain('Vanilla (Zero dependencies)');
   });
 
-  it('toggles fullscreen classes and button labels via updateFullscreenUI', async () => {
-    const { updateFullscreenUI, isFullscreen } = await import('../src/pages/library/viewer.js');
-    document.body.innerHTML = `
-      <div class="stage" id="previewStage">
-        <button id="stageExitFs" hidden></button>
-      </div>
-      <button id="previewFullscreen">
-        <i id="previewFsIcon"></i>
-        <span id="previewFsLabel">Fullscreen</span>
-      </button>
-    `;
-
-    const stage = document.getElementById('previewStage');
-    const exitBtn = document.getElementById('stageExitFs');
-    const fsLabel = document.getElementById('previewFsLabel');
-    const fsIcon = document.getElementById('previewFsIcon');
-
-    updateFullscreenUI(true);
-    expect(stage.classList.contains('is-fullscreen')).toBe(true);
-    expect(exitBtn.hidden).toBe(false);
-    expect(fsLabel.textContent).toBe('Exit');
-    expect(fsIcon.className).toBe('ri-fullscreen-exit-line');
-    expect(isFullscreen()).toBe(true);
-
-    updateFullscreenUI(false);
-    expect(stage.classList.contains('is-fullscreen')).toBe(false);
-    expect(exitBtn.hidden).toBe(true);
-    expect(fsLabel.textContent).toBe('Fullscreen');
-    expect(fsIcon.className).toBe('ri-fullscreen-line');
-    expect(isFullscreen()).toBe(false);
-  });
 });
 

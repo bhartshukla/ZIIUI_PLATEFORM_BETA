@@ -287,7 +287,7 @@ export async function rebuild() {
     const out = $('code-out');
     if (out) {out.textContent = `Could not build this effect: ${  err.message}`;}
     hidePreviewLoading();
-    setFrameHTML($('frame'), errorDoc('Build error', err.message));
+    setFrameHTML($('frame'), errorDoc('Error ZiiUI', err.message));
     report(err, 'rebuild');
   }
 }
@@ -356,7 +356,7 @@ function setDetailView(effect) {
   if ($('detailCategory')) {$('detailCategory').textContent = effect.cat;}
   if (fab) {fab.hidden = false;}
   if (content) {content.hidden = false;}
-  document.title = `${effect.name} — ziiui Components`;
+  document.title = 'Library ZiiUI';
 }
 
 export function selectEffect(e, fromUser, options = {}) {
@@ -412,7 +412,6 @@ export function showDiscovery(category = 'All', options = {}) {
   const panel = $('aiPanel');
   if (panel) {panel.hidden = true;}
   document.body.style.overflow = '';
-  updateFullscreenUI(false);
   hidePreviewLoading();
   clearFrameHTML($('frame'));
   store.cur = null;
@@ -421,7 +420,7 @@ export function showDiscovery(category = 'All', options = {}) {
   store.editActive = false;
   store.compState = null;
   store.dirty = false;
-  document.title = 'ziiui — Creative Web Effects, Motion & Interactive Components';
+  document.title = 'Library ZiiUI';
   markCurrent(null, false);
   showAllComponents(category);
   hooks.afterSelect();
@@ -441,7 +440,6 @@ export function showMissingComponent() {
   if (fab) {fab.hidden = true;}
   const panel = $('aiPanel');
   if (panel) {panel.hidden = true;}
-  updateFullscreenUI(false);
   hidePreviewLoading();
   clearFrameHTML($('frame'));
   store.cur = null;
@@ -449,7 +447,7 @@ export function showMissingComponent() {
   store.edited = '';
   store.editActive = false;
   store.compState = null;
-  document.title = 'Component not found — ziiui';
+  document.title = 'Error ZiiUI';
 }
 
 export async function onCopy() {
@@ -516,65 +514,6 @@ export async function onCopyTab() {
   }, 1800);
 }
 
-export function isFullscreen() {
-  const stage = $('previewStage');
-  if (!stage) {return false;}
-  return (
-    (typeof document !== 'undefined' && document.fullscreenElement === stage) ||
-    stage.classList.contains('is-fullscreen')
-  );
-}
-
-export function updateFullscreenUI(active) {
-  const stage = $('previewStage');
-  const exitBtn = $('stageExitFs');
-  const fsIcon = $('previewFsIcon');
-  const fsLabel = $('previewFsLabel');
-  const fsBtn = $('previewFullscreen');
-
-  if (stage) {stage.classList.toggle('is-fullscreen', active);}
-  if (exitBtn) {exitBtn.hidden = !active;}
-  if (fsIcon) {
-    fsIcon.className = active ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line';
-  }
-  if (fsLabel) {
-    fsLabel.textContent = active ? 'Exit' : 'Fullscreen';
-  }
-  if (fsBtn) {
-    fsBtn.setAttribute('aria-label', active ? 'Exit fullscreen preview' : 'Toggle fullscreen preview');
-    fsBtn.setAttribute('aria-pressed', String(active));
-    fsBtn.classList.toggle('is-active', active);
-  }
-  if (typeof document !== 'undefined' && document.body) {
-    document.body.classList.toggle('preview-fullscreen-active', active);
-  }
-}
-
-export async function toggleFullscreen() {
-  const stage = $('previewStage');
-  if (!stage) {return;}
-  const active = isFullscreen();
-  if (active) {
-    if (typeof document !== 'undefined' && document.fullscreenElement) {
-      try {
-        await document.exitFullscreen();
-      } catch {
-        // Fallback
-      }
-    }
-    updateFullscreenUI(false);
-  } else {
-    updateFullscreenUI(true);
-    if (stage.requestFullscreen) {
-      try {
-        await stage.requestFullscreen();
-      } catch {
-        // Fallback to CSS fullscreen
-      }
-    }
-  }
-}
-
 /** Switch the detail content between the preview and code views. */
 export function setView(view) {
   const previewView = $('previewView');
@@ -583,8 +522,8 @@ export function setView(view) {
   const showPreview = view === 'preview';
   previewView.hidden = !showPreview;
   codeView.hidden = showPreview;
-  const fullscreenButton = $('previewFullscreen');
-  if (fullscreenButton) {fullscreenButton.hidden = !showPreview;}
+  const toggle = $('viewToggle');
+  if (toggle) {toggle.dataset.active = showPreview ? 'preview' : 'code';}
   document.querySelectorAll('.view-tab').forEach((t) => {
     const on = t.dataset.view === view;
     t.setAttribute('aria-selected', String(on));
