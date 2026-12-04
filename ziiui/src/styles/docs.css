@@ -42,6 +42,11 @@
     --radius-sm: 6px;
     --radius: 8px;
     --radius-lg: 12px;
+    --btn-white-bg: #FFFFFF;
+    --btn-white-fg: #080808;
+    --btn-white-border: #D0D0D0;
+    --btn-white-hover: #EDEDED;
+    --btn-white-active: #E5E5E5;
 
     color-scheme: dark;
 }
@@ -73,6 +78,11 @@
     --code-com: #6E7781;
     --code-fn: #8250DF;
     --code-tag: #116329;
+    --btn-white-bg: #FFFFFF;
+    --btn-white-fg: #080808;
+    --btn-white-border: #D5D5D5;
+    --btn-white-hover: #F1F1F1;
+    --btn-white-active: #EAEAEA;
 
     color-scheme: light;
 }
@@ -239,9 +249,18 @@ img {
 
 /* Active Nav Item: Rounded Rectangular Box (No Underline) */
 .topnav a.active {
-    color: var(--accent-bright);
-    background: var(--accent-bg);
-    border: 1px solid var(--accent-border);
+    color: var(--btn-white-fg);
+    background: var(--btn-white-bg);
+    border: 1px solid var(--btn-white-border);
+}
+
+.topnav a.active:hover {
+    color: var(--btn-white-fg);
+    background: var(--btn-white-hover);
+}
+
+.topnav a.active:active {
+    background: var(--btn-white-active);
 }
 
 .topbar-actions {
@@ -672,16 +691,22 @@ hr {
 
 .btn-primary,
 .btn.primary {
-    background: var(--accent);
-    color: #ffffff !important;
-    border-color: var(--accent);
+    background: var(--btn-white-bg) !important;
+    color: var(--btn-white-fg) !important;
+    border-color: var(--btn-white-border) !important;
 }
 
 .btn-primary:hover,
 .btn.primary:hover {
-    background: var(--accent-bright);
-    border-color: var(--accent-bright);
-    color: #ffffff !important;
+    background: var(--btn-white-hover) !important;
+    border-color: var(--btn-white-border) !important;
+    color: var(--btn-white-fg) !important;
+}
+
+.btn-primary:active,
+.btn.primary:active {
+    background: var(--btn-white-active) !important;
+    color: var(--btn-white-fg) !important;
 }
 
 .btn-secondary,

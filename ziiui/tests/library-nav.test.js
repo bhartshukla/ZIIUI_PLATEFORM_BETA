@@ -44,7 +44,8 @@ beforeEach(async () => {
 describe('component library navigation', () => {
   it('renders components progressively and keeps category filters in sync', () => {
     expect(document.querySelectorAll('.component-card')).toHaveLength(12);
-    expect(document.querySelector('#allComponentsCount').textContent).toBe(String(EFFECTS.length));
+    expect(document.querySelectorAll('.component-group-count')).toHaveLength(0);
+    expect(document.querySelectorAll('.category-count')).toHaveLength(0);
 
     document.querySelector('#seeMore').click();
     document.querySelector('#seeMore').click();
@@ -262,18 +263,16 @@ describe('component library navigation', () => {
     expect(trailCards).toEqual(['snakehover', 'imagetrail']);
   });
 
-  it('synchronizes category filter counts with active search results', () => {
+  it('keeps category filter chips clean without quantity count badges during search', () => {
     const search = document.querySelector('#searchInput');
     search.value = 'wave';
     applySearch({ currentTarget: search });
 
     const textFilter = document.querySelector('#categoryFilters [data-category="Text"]');
-    const textCount = textFilter.querySelector('.category-count');
-    expect(textCount.textContent).toBe('2');
+    expect(textFilter.querySelector('.category-count')).toBeNull();
 
     const menusFilter = document.querySelector('#categoryFilters [data-category="Menus"]');
-    const menusCount = menusFilter.querySelector('.category-count');
-    expect(menusCount.textContent).toBe('0');
+    expect(menusFilter.querySelector('.category-count')).toBeNull();
   });
 
   it('toggles clear button visibility and updates search input state', () => {

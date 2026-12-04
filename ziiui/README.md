@@ -66,7 +66,6 @@ The same asset scan runs during development startup and production builds.
 
 - `index.html` — main effects library and preview browser
 - `ai.html` — full AI editing workspace for a selected component
-- `context.html` — inspect, import, export, and clear saved AI state
 - `docs.html` — documentation and usage notes
 
 ## Project structure
@@ -75,7 +74,6 @@ The same asset scan runs during development startup and production builds.
 ziiui/
 ├── index.html                 # main effects library page
 ├── ai.html                    # AI editor page
-├── context.html               # AI state inspection page
 ├── docs.html                  # documentation page
 ├── public/                    # static assets
 ├── src/

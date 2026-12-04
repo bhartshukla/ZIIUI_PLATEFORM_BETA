@@ -84,8 +84,18 @@ body {
 .ai-col-actions { display: flex; align-items: center; gap: .5rem }
 
 .ai-btn.primary {
-  color: var(--text-primary);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 18%, transparent);
+  background: #FFFFFF;
+  color: #080808;
+  border-color: #D0D0D0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .14);
+}
+.ai-btn.primary:hover:not(:disabled) {
+  background: #EDEDED;
+  color: #080808;
+}
+.ai-btn.primary:active:not(:disabled) {
+  background: #E5E5E5;
+  color: #080808;
 }
 
 .ai-page-col,

@@ -8,7 +8,7 @@ import {
   buildContextMessages, describeContext,
   clearAllAIHistory, startNewSession, createSession,
   getActiveComponentId, saveActiveComponentId, deleteSession,
-  persistAIState, flushPersist,
+  persistAIState, flushPersist, setAutoPreview, loadAISettings,
   hashString
 } from '../src/ai/state.js';
 import {
@@ -130,8 +130,7 @@ describe('AI state schema v4', () => {
     expect(getComponent('legacy').originalHash).toBe(hashString('<p>Canonical</p>'));
     expect(session.currentCode).toBe('');
     flushPersist();
-    expect(JSON.parse(localStorage.getItem(AI_STATE_KEY)).components.legacy.originalCode)
-      .toBe('<p>Canonical</p>');
+    expect(localStorage.getItem(AI_STATE_KEY)).toBeNull();
   });
 });
 
@@ -416,79 +415,50 @@ describe('AI reliability (transaction boundaries)', () => {
   });
 });
 
-describe('Persistence', () => {
+describe('Persistence (History Removed — In-Memory Active Session Only)', () => {
   beforeEach(resetState);
 
-  it('persists and reloads sessions, messages and versions', () => {
+  it('does not persist conversation history, sessions, or messages to localStorage', () => {
     const s = getOrCreateComponentState('c', 'C', 'Text', '<div>orig</div>');
     addMessage(s.id, 'user', 'hello');
     addVersion(s.id, '<div>v1</div>', 'change it');
     persistAIState();
-    const raw = JSON.parse(localStorage.getItem(AI_STATE_KEY));
-    expect(raw.components.c.originalCode).toBe('<div>orig</div>');
-    expect(raw.schemaVersion).toBe(AI_SCHEMA_VERSION);
-    loadAIState();
-    const reloaded = getSession(s.id);
-    expect(reloaded).not.toBeNull();
-    expect(getMessages(reloaded.id).map((m) => m.text)).toEqual(['hello']);
-    expect(getVersionsForSession(reloaded.id).map((v) => v.code)).toEqual(['<div>v1</div>']);
-  });
-
-  it('browser refresh restores the active workspace and session', () => {
-    const s = getOrCreateComponentState('c', 'C', 'Text', '<div>orig</div>');
-    addVersion(s.id, '<div>v1</div>', 'change it');
-    setCurrentCode(s.id, '<div>baseline after refresh</div>');
     flushPersist();
-    saveActiveComponentId('c');
-    flushPersist();
-    loadAIState();
-    expect(getActiveComponentId()).toBe('c');
-    const reloaded = getSession(s.id);
-    expect(reloaded.currentCode).toBe('<div>baseline after refresh</div>');
-    expect(getVersionsForSession(reloaded.id).map((v) => v.code)).toEqual(['<div>v1</div>']);
-  });
-
-  it('schema migration v3 -> v4 preserves conversations and versions', () => {
-    localStorage.setItem(AI_STATE_KEY, JSON.stringify({
-      schemaVersion: 3,
-      components: {
-        comp: {
-          componentId: 'comp', componentName: 'Comp', category: 'Text',
-          originalCode: 'o', currentCode: 'c',
-          currentSessionId: 'sid-1',
-          chatHistory: [{ role: 'user', text: 'hi', timestamp: 1 }],
-          codeVersions: [{ id: 'v1', code: 'c', prompt: 'p', timestamp: 100 }],
-          activeVersionId: 'v1', summary: '', revision: 1, lastUpdated: 5
-        }
-      }
-    }));
-    loadAIState();
+    expect(localStorage.getItem(AI_STATE_KEY)).toBeNull();
     expect(getAIState().schemaVersion).toBe(AI_SCHEMA_VERSION);
-    const comp = getComponent('comp');
-    expect(comp.originalCode).toBe('o');
-    const sessions = Object.values(getAIState().sessions);
-    expect(sessions.length).toBeGreaterThan(0);
-    expect(getMessages(sessions[0].id).map((m) => m.text)).toContain('hi');
-    expect(getVersionsForSession(sessions[0].id).map((v) => v.code)).toContain('c');
+    expect(getSession(s.id)).not.toBeNull();
+    expect(getMessages(s.id).map((m) => m.text)).toEqual(['hello']);
+    expect(getVersionsForSession(s.id).map((v) => v.code)).toEqual(['<div>v1</div>']);
   });
 
-  it('corrupted storage is recovered safely', () => {
+  it('browser refresh (loadAIState) does not restore previous conversations and purges legacy history keys', () => {
+    const s = getOrCreateComponentState('c', 'C', 'Text', '<div>orig</div>');
+    setCurrentCode(s.id, '<div>in-memory edit</div>');
+    saveActiveComponentId('c');
+    expect(getActiveComponentId()).toBe('c');
+
+    localStorage.setItem(AI_STATE_KEY, JSON.stringify({ schemaVersion: 4, sessions: { old: {} } }));
+    localStorage.setItem('ziiui-ai-state-premigrate-123', '{"legacy":true}');
+    localStorage.setItem('ziiui-theme', 'light');
+    setAutoPreview(true);
+
+    loadAIState();
+
+    expect(localStorage.getItem(AI_STATE_KEY)).toBeNull();
+    expect(localStorage.getItem('ziiui-ai-state-premigrate-123')).toBeNull();
+    expect(localStorage.getItem('ziiui-theme')).toBe('light');
+    expect(loadAISettings().autoPreview).toBe(true);
+    expect(getAIState().sessions).toEqual({});
+    expect(getAIState().messages).toEqual({});
+  });
+
+  it('corrupted legacy history storage is purged safely', () => {
     localStorage.setItem(AI_STATE_KEY, '{not json');
     loadAIState();
+    expect(localStorage.getItem(AI_STATE_KEY)).toBeNull();
     expect(getAIState().components).toEqual({});
     expect(getAIState().sessions).toEqual({});
     expect(getAIState().versions).toEqual({});
-  });
-
-  it('quota recovery prunes oldest versions keeping at least 2 per session', () => {
-    const s = getOrCreateComponentState('c', 'C', 'Text', '<div>orig</div>');
-    for (let i = 0; i < 6; i++) { addVersion(s.id, `<div>v${i}</div>`, `p${i}`); }
-    expect(getVersionsForSession(s.id)).toHaveLength(6);
-    // Directly exercise pruneForQuota via persist path is hard; test the cap on addVersion instead.
-    // addVersion already caps at AI_MAX_VERSIONS. Verify behavior via a second session.
-    const s2 = getOrCreateComponentState('c2', 'C2', 'Text', '<div>o2</div>');
-    for (let i = 0; i < 3; i++) { addVersion(s2.id, `<div>w${i}</div>`, `q${i}`); }
-    expect(getVersionsForSession(s2.id)).toHaveLength(3);
   });
 });
 

@@ -84,7 +84,6 @@ test('all pages have two-word ZiiUI titles and resolve the shared JPEG favicon',
   const pages = [
     { path: '/', title: 'Library ZiiUI' },
     { path: '/ai.html', title: 'Editor ZiiUI' },
-    { path: '/context.html', title: 'Context ZiiUI' },
     { path: '/docs.html', title: 'Docs ZiiUI' },
     { path: '/404.html', title: 'Error ZiiUI' },
   ];

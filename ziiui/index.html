@@ -706,7 +706,6 @@
       <nav class="topnav" aria-label="Primary">
         <a href="#" class="active">Components</a>
         <a href="ai.html">AI</a>
-        <a href="context.html">Context</a>
         <a href="docs.html" target="_blank">Docs</a>
       </nav>
       <div class="search-navbar-slot" id="searchNavbarSlot"></div>
@@ -769,7 +768,6 @@
             <div class="sidebar-skeleton-group-head">
               <div class="skeleton-box skeleton-group-icon"></div>
               <div class="skeleton-text skeleton-group-label" style="width: 48px;"></div>
-              <div class="skeleton-pill skeleton-group-count"></div>
               <div class="skeleton-box skeleton-chevron"></div>
             </div>
             <div class="sidebar-skeleton-items">
@@ -783,7 +781,6 @@
             <div class="sidebar-skeleton-group-head">
               <div class="skeleton-box skeleton-group-icon"></div>
               <div class="skeleton-text skeleton-group-label" style="width: 58px;"></div>
-              <div class="skeleton-pill skeleton-group-count"></div>
               <div class="skeleton-box skeleton-chevron"></div>
             </div>
             <div class="sidebar-skeleton-items">
@@ -797,7 +794,6 @@
             <div class="sidebar-skeleton-group-head">
               <div class="skeleton-box skeleton-group-icon"></div>
               <div class="skeleton-text skeleton-group-label" style="width: 74px;"></div>
-              <div class="skeleton-pill skeleton-group-count"></div>
               <div class="skeleton-box skeleton-chevron"></div>
             </div>
             <div class="sidebar-skeleton-items">
@@ -812,7 +808,6 @@
             <div class="sidebar-skeleton-group-head">
               <div class="skeleton-box skeleton-group-icon"></div>
               <div class="skeleton-text skeleton-group-label" style="width: 50px;"></div>
-              <div class="skeleton-pill skeleton-group-count"></div>
               <div class="skeleton-box skeleton-chevron"></div>
             </div>
             <div class="sidebar-skeleton-items">
@@ -825,7 +820,6 @@
             <div class="sidebar-skeleton-group-head">
               <div class="skeleton-box skeleton-group-icon"></div>
               <div class="skeleton-text skeleton-group-label" style="width: 44px;"></div>
-              <div class="skeleton-pill skeleton-group-count"></div>
               <div class="skeleton-box skeleton-chevron"></div>
             </div>
             <div class="sidebar-skeleton-items">
@@ -867,7 +861,6 @@
       <nav id="nav" class="component-nav" aria-label="Components"></nav>
       <nav class="side-links" aria-label="More pages">
         <a href="ai.html"><i class="ri-sparkling-2-line" aria-hidden="true"></i>AI Editor</a>
-        <a href="context.html"><i class="ri-database-2-line" aria-hidden="true"></i>Context</a>
         <a href="docs.html"><i class="ri-book-open-line" aria-hidden="true"></i>Docs</a>
       </nav>
       <p class="catalog-empty" id="catalogEmpty" hidden>No components found. Try another search.</p>
@@ -882,42 +875,34 @@
             <div class="skeleton-filter-chip is-active">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 32px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 42px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 48px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 68px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 44px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 38px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 46px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
             <div class="skeleton-filter-chip">
               <div class="skeleton-box skeleton-filter-icon"></div>
               <div class="skeleton-text" style="width: 52px;"></div>
-              <div class="skeleton-pill skeleton-filter-count"></div>
             </div>
           </div>
 
@@ -1116,9 +1101,6 @@
           <i class="ri-add-line" aria-hidden="true"></i>
           <span>New Session</span>
         </button>
-        <button class="ai-icon-btn ai-head-icon-btn" id="aiClearHistory" type="button" title="Clear session history" aria-label="Clear session history">
-          <i class="ri-delete-bin-6-line" aria-hidden="true"></i>
-        </button>
         <button class="ai-icon-btn ai-head-icon-btn" id="aiClose" type="button" aria-label="Close AI editor panel">
           <i class="ri-close-line" aria-hidden="true"></i>
         </button>
@@ -1149,21 +1131,8 @@
 
     <div class="ai-context-bar" id="aiContextBar">
       <div class="ai-context-info">
-        <i class="ri-history-line ai-context-icon" aria-hidden="true"></i>
+        <i class="ri-sparkling-line ai-context-icon" aria-hidden="true"></i>
         <span class="ai-context-text" id="aiContextText">New AI session</span>
-      </div>
-      <div class="ai-context-status">
-        <span class="ai-save-tag"><i class="ri-check-line" aria-hidden="true"></i> Auto-saved</span>
-      </div>
-      <div class="ai-context-actions">
-        <button class="ai-icon-btn ai-context-btn" id="aiClearComponent" type="button"
-          title="Clear this component's AI history" aria-label="Clear this component's AI history">
-          <i class="ri-eraser-line" aria-hidden="true"></i>
-        </button>
-        <button class="ai-icon-btn ai-context-btn" id="aiClearAll" type="button" title="Clear all AI history"
-          aria-label="Clear all AI history">
-          <i class="ri-delete-bin-6-line" aria-hidden="true"></i>
-        </button>
       </div>
     </div>
 

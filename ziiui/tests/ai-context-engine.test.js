@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import {
   estimateTokens,
   extractKeywords,
@@ -160,7 +160,7 @@ describe('Smart Context Engine', () => {
     });
   });
 
-  describe('Storage Deduplication & Safe Quota Recovery (Phase 4)', () => {
+  describe('Active Session Deduplication (Phase 4)', () => {
     it('deduplicates identical consecutive code snapshots', () => {
       const state = getOrCreateComponentState('dedup-test', 'Dedup', 'Text', '<div>Canonical</div>');
       const v1 = addVersion(state.id, '<div>Draft 1</div>', 'make change');
@@ -169,34 +169,12 @@ describe('Smart Context Engine', () => {
       expect(getVersionsForSession(state.id)).toHaveLength(1);
     });
 
-    it('recovers from storage quota errors by safely pruning inactive component snapshots', () => {
+    it('keeps active session snapshots in-memory without writing history to localStorage', () => {
       saveActiveComponentId('active-comp');
-      const inactiveState = getOrCreateComponentState('inactive-comp', 'Inactive', 'Shader', '<div>Inactive</div>');
-
-      for (let i = 0; i < 6; i++) {
-        addVersion(inactiveState.id, `<div>Inactive Snapshot ${i}</div>`, `prompt ${i}`);
-      }
-      expect(getVersionsForSession(inactiveState.id)).toHaveLength(6);
-
-      let failedOnce = false;
-      const originalSetItem = Storage.prototype.setItem;
-      const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
-        if (!failedOnce && k === AI_STATE_KEY) {
-          failedOnce = true;
-          const err = new Error('Quota exceeded');
-          err.name = 'QuotaExceededError';
-          throw err;
-        }
-        return originalSetItem.call(this, k, v);
-      });
-
-      try {
-        const ok = persistAIState();
-        expect(ok).toBe(true);
-        expect(failedOnce).toBe(true);
-      } finally {
-        spy.mockRestore();
-      }
+      const state = getOrCreateComponentState('active-comp', 'Active', 'Shader', '<div>Active</div>');
+      addVersion(state.id, '<div>Snapshot 1</div>', 'prompt 1');
+      expect(persistAIState()).toBe(true);
+      expect(localStorage.getItem(AI_STATE_KEY)).toBeNull();
     });
   });
 });

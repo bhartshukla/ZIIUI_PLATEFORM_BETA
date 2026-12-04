@@ -4,13 +4,12 @@ import { installPreviewMessageHandler } from '../lib/preview.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
 import { BY_ID } from '../effects/registry.js';
 import { loadAIState, loadAISettings } from '../ai/state.js';
-import { consumePendingMarker } from '../ai/request.js';
 import { buildNav, applySearch, openSidebar, closeSidebar, shuffleComponents } from './library/nav.js';
 import {
   selectEffect, showDiscovery, showMissingComponent, rebuild, replay,
   onInput, onCopy, handleCodeTabEvent, onCopyTab, setView, openInNewWindow
 } from './library/viewer.js';
-import { initAIPanel, announceInterruptedRequest, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
+import { initAIPanel, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
 import { initAIMascot } from './library/ai-mascot.js';
 
 function wire() {
@@ -186,8 +185,6 @@ function boot() {
   try { applyThemeIcon(); } catch (err) { report(err, 'theme'); }
 
   try { openCurrentRoute(); } catch (err) { report(err, 'boot'); }
-
-  try { announceInterruptedRequest(consumePendingMarker()); } catch (err) { report(err, 'interruptedRequest'); }
 }
 
 if (document.readyState === 'loading') {document.addEventListener('DOMContentLoaded', boot);}

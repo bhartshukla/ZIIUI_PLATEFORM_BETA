@@ -4,8 +4,8 @@ import { copyText } from '../../lib/clipboard.js';
 import { setFrameHTML, emptyPreviewDoc } from '../../lib/preview.js';
 import {
   getComponent, getOrCreateComponentState, saveActiveComponentId, persistAIState, flushPersist,
-  clearAllAIHistory, addMessage, addVersion, setCurrentCode, describeContext,
-  getAISettings, getAIState, setAutoPreview, startNewSession, clearMessages,
+  addMessage, addVersion, setCurrentCode, describeContext,
+  getAISettings, setAutoPreview, startNewSession,
   getMessages
 } from '../../ai/state.js';
 import { generateCode } from '../../ai/client.js';
@@ -14,7 +14,7 @@ import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelAct
 import { createChatView } from '../../ai/chat-view.js';
 import { store, hooks } from './store.js';
 import { setNavigationLocked } from './nav.js';
-import { play, refreshCodeView } from './viewer.js';
+import { refreshCodeView } from './viewer.js';
 
 let el = {};      // resolved DOM elements
 let chat = null;  // chat view
@@ -172,7 +172,7 @@ function renderChat() {
   const session = store.compState;
   chat.render(
     session ? getMessages(session.id) : [],
-    'Hi! Pick a component on the left, then tell me what you want to change. Your conversation will be saved automatically.'
+    'Hi! Pick a component on the left, then tell me what you want to change.'
   );
   syncAIInputState();
 }
@@ -423,55 +423,6 @@ async function copyEdited() {
   say(ok ? 'Edited code copied to clipboard' : 'Copy failed.');
 }
 
-function clearThisComponent() {
-  const cur = store.cur;
-  if (!cur) {return;}
-  const session = store.compState;
-  const hasHistory = !!(session && (
-    getMessages(session.id).length ||
-    store.editActive ||
-    store.compState.currentCode
-  ));
-  if (!hasHistory) {
-    chat.add('sys', 'There is no saved AI history to clear for this component.');
-    return;
-  }
-  if (!window.confirm(`Clear the AI conversation for "${  cur.name  }"? Code versions and the original component will remain.`)) {return;}
-  clearMessages(session.id);
-  store.edited = store.html;
-  store.editActive = false;
-  refreshCodeView();
-  updateDraftIndicators();
-  renderChat();
-  updateContextIndicator();
-  chat.add('sys', 'AI conversation cleared.');
-  say(`Cleared AI conversation for ${  cur.name  }.`);
-  play(store.html);
-}
-
-function clearEverything() {
-  const sessions = Object.values(getAIState().sessions || {});
-  const hasHistory = store.editActive || sessions.some((s) =>
-    getMessages(s.id).length || s.currentCode
-  ) || Object.values(getAIState().versions || {}).length > 0;
-  if (!hasHistory) {
-    chat.add('sys', 'There is no saved AI history to clear.');
-    return;
-  }
-  if (!window.confirm('Clear ALL AI conversations and drafts for every component? Original components and code versions will remain intact.')) {return;}
-  clearAllAIHistory();
-  store.edited = store.html;
-  store.editActive = false;
-  refreshCodeView();
-  updateDraftIndicators();
-  store.compState = store.cur ? getOrCreateComponentState(store.cur.id, store.cur.name, store.cur.cat, store.html) : null;
-  renderChat();
-  updateContextIndicator();
-  chat.add('sys', 'All AI history cleared.');
-  say('Cleared all AI history.');
-  play(store.html);
-}
-
 /* ---------- init ---------- */
 export function initAIPanel() {
   el = {
@@ -493,15 +444,12 @@ export function initAIPanel() {
   on('aiClose', 'click', () => togglePanel(false));
   on('aiSend', 'click', guard(generate, 'aiGenerate'));
   on('aiCancelRequest', 'click', guard(cancelActiveRequest, 'aiCancel'));
-  on('aiClearComponent', 'click', guard(clearThisComponent, 'aiClearComponent'));
-  on('aiClearHistory', 'click', guard(clearThisComponent, 'aiClearComponent'));
-  on('aiClearAll', 'click', guard(clearEverything, 'aiClearAll'));
   on('aiNewSession', 'click', () => {
     if (!store.cur) {
       say('Select a component first to start a session.');
       return;
     }
-    if (window.confirm(`Start a fresh AI session for "${store.cur.name}"? Previous conversation will be reset.`)) {
+    if (window.confirm(`Start a fresh AI session for "${store.cur.name}"?`)) {
       const session = startNewSession(store.cur.id);
       store.compState = session;
       store.edited = store.html;
@@ -583,15 +531,4 @@ export function initAIPanel() {
     if (el.panel && !el.panel.hidden) { e.preventDefault(); togglePanel(false); }
   });
   window.addEventListener('beforeunload', flushPersist);
-}
-
-/** After boot: tell the user if a previous request was interrupted. */
-export function announceInterruptedRequest(marker) {
-  if (marker && store.cur && store.compState && marker.sessionId === store.compState.id) {
-    const text = 'Previous AI session restored. The interrupted request was not completed.';
-    addMessage(store.compState.id, 'assistant', text);
-    renderChat();
-    updateContextIndicator();
-    say(text);
-  }
 }

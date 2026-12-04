@@ -11,7 +11,7 @@ import {
 import { EFFECTS, BY_ID } from '../effects/registry.js';
 import { generateCode } from '../ai/client.js';
 import { getUserFacingAIMessage } from '../ai/prompt.js';
-import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, consumePendingMarker, isDuplicateRequest } from '../ai/request.js';
+import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../ai/request.js';
 import { createChatView } from '../ai/chat-view.js';
 
 let activeId = null;
@@ -252,12 +252,6 @@ async function boot() {
   populatePicker();
   setActive(startId);
   if (startId) { el.select.value = startId; }
-
-  const marker = consumePendingMarker();
-  if (marker && compState && marker.sessionId === compState.id) {
-    addMessage(compState.id, 'assistant', 'Previous AI session restored. The interrupted request was not completed.');
-    renderChat();
-  }
 
   $('aiSend').addEventListener('click', guard(generate, 'generate'));
   $('aiCancelRequest').addEventListener('click', cancelActiveRequest);

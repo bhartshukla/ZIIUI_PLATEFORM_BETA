@@ -14,7 +14,6 @@ const PORT = 5174;
 const PAGES = [
   { label: 'index-load', url: `http://localhost:${PORT}/` },
   { label: 'ai-load', url: `http://localhost:${PORT}/ai.html` },
-  { label: 'context-load', url: `http://localhost:${PORT}/context.html` },
   { label: 'docs-load', url: `http://localhost:${PORT}/docs.html` }
 ];
 

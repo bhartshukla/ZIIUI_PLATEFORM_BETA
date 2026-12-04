@@ -301,26 +301,33 @@ export const AI_STATE_QUOTA_WARN_BYTES = 4 * 1024 * 1024;
 
 onStorageError((err) => {
   console.warn('[ziiui] storage error', err);
-  say('Local AI history could not be saved.');
+  say('Local settings could not be saved.');
 });
 
 export const getAIState = () => aiState;
 export const getAISettings = () => aiSettings;
 
-/* ---------------- load / persist ---------------- */
+/* ---------------- load / persist (in-memory active session only) ---------------- */
+
+function purgeObsoleteHistoryStorage() {
+  safeRemove(AI_STATE_KEY);
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('ziiui-ai-state-premigrate-')) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach((k) => safeRemove(k));
+    }
+  } catch (_err) { /* ignore */ }
+}
 
 export function loadAIState() {
-  const raw = safeGet(AI_STATE_KEY);
-  if (!raw) { aiState = emptyState(); return aiState; }
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') { throw new Error('bad shape'); }
-    aiState = migrateState(parsed);
-  } catch (err) {
-    console.warn('[ziiui] corrupted AI state, resetting', err);
-    aiState = emptyState();
-    safeRemove(AI_STATE_KEY);
-  }
+  purgeObsoleteHistoryStorage();
+  aiState = emptyState();
   return aiState;
 }
 
@@ -811,7 +818,7 @@ export function describeContext(sessionId, name) {
   const msgs = getMessages(sessionId).length;
   const versions = getVersionsForSession(sessionId).length;
   if (msgs === 0) { return `New AI session · ${name}`; }
-  return `${name} · ${msgs} msg · ${versions} version${versions === 1 ? '' : 's'} · Saved locally`;
+  return `${name} · ${msgs} msg · ${versions} version${versions === 1 ? '' : 's'}`;
 }
 
 /* ---------------- convenience: legacy names kept for callers ---------------- */
@@ -831,18 +838,8 @@ export function getOrCreateComponentState(componentId, name, category, originalC
   return getOrCreateSession(componentId);
 }
 
-export function clearComponentHistory(componentId) {
-  // Clears AI-generated data (messages) for the default session of a component.
-  // Original component code and versions are preserved.
-  const ws = getWorkspacesForComponent(componentId);
-  if (!ws.length) { return; }
-  const sessions = getSessionsForWorkspace(ws[0].id);
-  sessions.forEach((s) => { clearMessages(s.id); s.currentCode = ''; s.activeVersionId = null; s.revision = (Number(s.revision) || 0) + 1; s.lastUpdated = Date.now(); });
-  persistAIState();
-}
-
 export function clearAllAIHistory() {
-  // Preserve original component data; clear all AI-generated messages, current
+  // Preserve original component data; clear all in-memory messages, current
   // drafts and versions across all sessions.
   Object.values(aiState.sessions).forEach((s) => {
     (s.messageIds || []).forEach((mid) => { delete aiState.messages[mid]; });
@@ -856,7 +853,6 @@ export function clearAllAIHistory() {
   Object.values(aiState.versions).forEach(() => {}); // versions preserved intentionally
   aiState.messages = {};
   safeRemove(AI_ACTIVE_KEY);
-  persistAIState();
 }
 
 export function startNewSession(componentId) {
@@ -874,52 +870,11 @@ export function startNewSession(componentId) {
   return session;
 }
 
-/* ---------------- persistence ---------------- */
-
-function pruneForQuota() {
-  // Safe retention: trim oldest versions across sessions, keeping at least 2
-  // per session. Never touches original component code or messages.
-  let pruned = false;
-  const sessions = Object.values(aiState.sessions);
-  sessions.forEach((s) => {
-    if (s.versionIds.length <= 2) { return; }
-    const toDrop = s.versionIds.slice(0, s.versionIds.length - 2);
-    s.versionIds = s.versionIds.slice(-2);
-    toDrop.forEach((vid) => { delete aiState.versions[vid]; pruned = true; });
-    if (s.activeVersionId && !s.versionIds.includes(s.activeVersionId)) {
-      s.activeVersionId = s.versionIds.length ? s.versionIds[s.versionIds.length - 1] : null;
-      s.currentCode = s.activeVersionId
-        ? (aiState.versions[s.activeVersionId] && aiState.versions[s.activeVersionId].code)
-        : '';
-    }
-  });
-  return pruned;
-}
+/* ---------------- in-memory session lifecycle ---------------- */
 
 function _doPersist() {
-  try {
-    aiState.schemaVersion = AI_SCHEMA_VERSION;
-    const payload = JSON.stringify(aiState);
-    if (payload.length > AI_STATE_QUOTA_WARN_BYTES) {
-      console.warn('[ziiui] AI state approaching localStorage quota', { bytes: payload.length });
-    }
-    const ok = safeSet(AI_STATE_KEY, payload);
-    if (ok) { return true; }
-
-    // Quota recovery: safe retention prune (keep >= 2 versions per session).
-    const recovered = pruneForQuota();
-    if (recovered) {
-      const ok2 = safeSet(AI_STATE_KEY, JSON.stringify(aiState));
-      if (ok2) {
-        console.warn('[ziiui] storage quota recovered by pruning oldest versions');
-        return true;
-      }
-    }
-    return false;
-  } catch (err) {
-    console.warn('[ziiui] could not serialise AI state', err);
-    return false;
-  }
+  // Conversation history is intentionally kept in-memory for the active session only.
+  return true;
 }
 
 export function persistAIState() {
@@ -927,8 +882,7 @@ export function persistAIState() {
 }
 
 export function schedulePersist() {
-  if (persistTimer) { clearTimeout(persistTimer); }
-  persistTimer = setTimeout(() => { persistTimer = null; _doPersist(); }, PERSIST_DEBOUNCE_MS);
+  if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; }
 }
 
 export function flushPersist() {

@@ -175,16 +175,14 @@ describe('AI request - version consistency across session switch', () => {
     expect(getMessages(s2.id)).toEqual([]);
   });
 
-  it('persisted state survives refresh and session isolation is retained', () => {
+  it('does not restore previous conversations across refresh while keeping active session isolation', () => {
     const s = getOrCreateComponentState('c', 'C', 'Text', '<div>orig</div>');
     addVersion(s.id, '<div>v1</div>', 'change it');
-    setCurrentCode(s.id, '<div>baseline after refresh</div>');
+    setCurrentCode(s.id, '<div>baseline in active session</div>');
     flushPersist();
     saveActiveComponentId(s.id);
-    flushPersist();
+    expect(getSession(s.id).currentCode).toBe('<div>baseline in active session</div>');
     loadAIState();
-    const reloaded = getSession(s.id);
-    expect(reloaded.currentCode).toBe('<div>baseline after refresh</div>');
-    expect(getVersionsForSession(reloaded.id).map((v) => v.code)).toEqual(['<div>v1</div>']);
+    expect(getSession(s.id)).toBeNull();
   });
 });

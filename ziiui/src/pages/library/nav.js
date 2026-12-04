@@ -55,20 +55,6 @@ function matchesSearch(effect, query) {
   return terms.every((term) => searchable.includes(term));
 }
 
-function updateCategoryFilterCounts(searched) {
-  const filters = $('categoryFilters');
-  if (!filters) {return;}
-  filters.querySelectorAll('.category-filter').forEach((button) => {
-    const category = button.dataset.category;
-    const total = button.querySelector('.category-count');
-    if (!total) {return;}
-    const count = category === 'All'
-      ? searched.length
-      : searched.filter((effect) => belongsToCategory(effect, category)).length;
-    total.textContent = String(count);
-  });
-}
-
 function belongsToCategory(effect, category) {
   return (effect.categories || [effect.cat]).includes(category);
 }
@@ -87,7 +73,6 @@ function renderCategories() {
     const button = document.createElement('button');
     const icon = document.createElement('i');
     const label = document.createElement('span');
-    const total = document.createElement('span');
     button.type = 'button';
     button.className = 'category-filter';
     button.dataset.category = category;
@@ -95,10 +80,7 @@ function renderCategories() {
     icon.className = CATEGORY_ICONS[category] || 'ri-shapes-line';
     icon.setAttribute('aria-hidden', 'true');
     label.textContent = category;
-    total.className = 'category-count';
-    total.textContent = String(count);
-    total.setAttribute('aria-hidden', 'true');
-    button.append(icon, label, total);
+    button.append(icon, label);
     button.addEventListener('click', () => setActiveCategory(category));
     filters.append(button);
   });
@@ -145,7 +127,6 @@ function renderList() {
       const heading = document.createElement('button');
       const icon = document.createElement('i');
       const label = document.createElement('span');
-      const total = document.createElement('span');
       const toggle = document.createElement('button');
       const toggleIcon = document.createElement('i');
       const list = document.createElement('div');
@@ -160,10 +141,7 @@ function renderList() {
       icon.className = CATEGORY_ICONS[category] || 'ri-shapes-line';
       icon.setAttribute('aria-hidden', 'true');
       label.textContent = category;
-      total.className = 'component-group-count';
-      total.textContent = String(effects.length);
-      total.setAttribute('aria-hidden', 'true');
-      heading.append(icon, label, total);
+      heading.append(icon, label);
       toggle.type = 'button';
       toggle.className = 'component-group-toggle';
       toggle.setAttribute('aria-label', `${collapsedCategories.has(category) ? 'Expand' : 'Collapse'} ${category} components`);
@@ -224,14 +202,11 @@ function renderList() {
   if (count) {
     count.textContent = '';
   }
-  const allCount = $('allComponentsCount');
-  if (allCount) {allCount.textContent = String(EFFECTS.length);}
   const allFilter = $('allComponentsFilter');
   if (allFilter) {
     allFilter.setAttribute('aria-pressed', String(activeCategory === 'All' && !activeEffectId));
     allFilter.disabled = navigationLocked;
   }
-  updateCategoryFilterCounts(searched);
   syncSearchClearButton();
   renderCards(visible);
 }
