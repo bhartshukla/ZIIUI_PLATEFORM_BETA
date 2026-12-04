@@ -9,6 +9,9 @@ import {
   selectEffect, showDiscovery, showMissingComponent, rebuild, replay,
   onInput, onCopy, handleCodeTabEvent, onCopyTab, setView, openInNewWindow
 } from './library/viewer.js';
+import {
+  setViewMode, setSortMode, getViewMode, getSortMode
+} from './library/nav.js';
 import { initAIPanel, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
 import { initAIMascot } from './library/ai-mascot.js';
 
@@ -81,7 +84,9 @@ function wire() {
         search.blur();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        const firstCard = document.querySelector('#componentGrid .component-card:not(:disabled)');
+        const firstCard = document.querySelector(
+          `#${getViewMode() === 'list' ? 'componentList' : 'componentGrid'} .component-list-item:not(:disabled), #componentGrid .component-card:not(:disabled)`
+        );
         const firstLink = document.querySelector('#nav .component-link:not(:disabled)');
         const catalog = $('catalogSection');
         if (firstCard && (!catalog || !catalog.hidden)) {
@@ -91,7 +96,9 @@ function wire() {
         }
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        const firstCard = document.querySelector('#componentGrid .component-card:not(:disabled)');
+        const firstCard = document.querySelector(
+          `#${getViewMode() === 'list' ? 'componentList' : 'componentGrid'} .component-list-item:not(:disabled), #componentGrid .component-card:not(:disabled)`
+        );
         const firstLink = document.querySelector('#nav .component-link:not(:disabled)');
         const catalog = $('catalogSection');
         if (firstCard && (!catalog || !catalog.hidden)) {
@@ -111,6 +118,73 @@ function wire() {
         search.focus();
         search.select();
       }
+    });
+  }
+
+  // Featured filter dropdown
+  const featuredTrigger = $('featuredTrigger');
+  const featuredDropdown = $('featuredDropdown');
+  const featuredLabel = $('featuredLabel');
+  const sortLabelMap = {
+    featured: 'Featured',
+    recent: 'Recently Added',
+    'alpha-asc': 'Alphabetical: A–Z',
+    'alpha-desc': 'Alphabetical: Z–A'
+  };
+
+  function updateFeaturedLabel() {
+    if (featuredLabel) {featuredLabel.textContent = sortLabelMap[getSortMode()] || 'Featured';}
+  }
+
+  if (featuredTrigger && featuredDropdown) {
+    featuredTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const expanded = featuredTrigger.getAttribute('aria-expanded') === 'true';
+      featuredTrigger.setAttribute('aria-expanded', String(!expanded));
+      featuredDropdown.hidden = expanded;
+    });
+
+    featuredDropdown.addEventListener('click', (e) => {
+      const option = e.target.closest('[data-sort]');
+      if (!option) {return;}
+      e.stopPropagation();
+      const mode = option.dataset.sort;
+      setSortMode(mode);
+      featuredTrigger.setAttribute('aria-expanded', 'false');
+      featuredDropdown.hidden = true;
+      updateFeaturedLabel();
+    });
+
+    // Close dropdown on escape or outside click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !featuredDropdown.hidden) {
+        featuredTrigger.setAttribute('aria-expanded', 'false');
+        featuredDropdown.hidden = true;
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!featuredDropdown.hidden && !featuredTrigger.contains(e.target) && !featuredDropdown.contains(e.target)) {
+        featuredTrigger.setAttribute('aria-expanded', 'false');
+        featuredDropdown.hidden = true;
+      }
+    });
+  }
+
+  // Grid / List view toggle
+  const viewToggleBar = $('viewModeToggle');
+  if (viewToggleBar) {
+    viewToggleBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-view]');
+      if (!btn) {return;}
+      e.stopPropagation();
+      const mode = btn.dataset.view;
+      if (mode === getViewMode()) {return;}
+      viewToggleBar.querySelectorAll('[data-view]').forEach((b) => {
+        const active = b.dataset.view === mode;
+        b.setAttribute('aria-pressed', String(active));
+        b.classList.toggle('is-active', active);
+      });
+      setViewMode(mode);
     });
   }
 

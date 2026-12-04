@@ -917,15 +917,42 @@
         </div>
 
         <header class="catalog-heading">
-          <div>
-            <p class="catalog-kicker">The motion library</p>
+          <div class="catalog-heading-start">
             <h1 id="catalogTitle">Components</h1>
-            <p class="catalog-description">Explore a collection of creative, customizable effects.</p>
+            <p class="catalog-description">Explore creative interfaces, interactions and motion effects.</p>
           </div>
-          
+          <div class="catalog-heading-end">
+            <div class="featured-filter" id="featuredFilter">
+              <button type="button" class="filter-trigger" id="featuredTrigger" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="featuredDropdown">
+                <span id="featuredLabel">Featured</span>
+                <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+              </button>
+              <div class="filter-dropdown" id="featuredDropdown" hidden role="listbox"
+                aria-labelledby="featuredLabel">
+                <button type="button" class="dropdown-option" data-sort="featured" role="option">Featured</button>
+                <button type="button" class="dropdown-option" data-sort="recent" role="option">Recently Added</button>
+                <button type="button" class="dropdown-option" data-sort="alpha-asc" role="option">Alphabetical: A–Z</button>
+                <button type="button" class="dropdown-option" data-sort="alpha-desc" role="option">Alphabetical: Z–A</button>
+              </div>
+            </div>
+            <div class="view-mode-toggle" id="viewModeToggle" role="group" aria-label="Component gallery view">
+              <button type="button" class="view-mode-btn is-active" data-view="grid" aria-pressed="true">
+                <i class="ri-grid-line" aria-hidden="true"></i>
+                <span class="visually-hidden">Grid view</span>
+              </button>
+              <button type="button" class="view-mode-btn" data-view="list" aria-pressed="false">
+                <i class="ri-menu-line" aria-hidden="true"></i>
+                <span class="visually-hidden">List view</span>
+              </button>
+            </div>
+          </div>
         </header>
         <nav class="category-filters" id="categoryFilters" aria-label="Filter components by category"></nav>
-        <div class="component-grid" id="componentGrid" aria-label="Component gallery"></div>
+        <div class="component-gallery-wrap" id="componentGalleryWrap">
+          <div class="component-grid" id="componentGrid" aria-label="Component gallery"></div>
+          <div class="component-list" id="componentList" hidden aria-label="Component list"></div>
+        </div>
         <p class="catalog-empty gallery-empty" id="galleryEmpty" hidden>
           <span id="galleryEmptyText">No components found. Try another search.</span>
           <button class="clear-search" id="clearSearch" type="button"><i class="ri-close-circle-line"

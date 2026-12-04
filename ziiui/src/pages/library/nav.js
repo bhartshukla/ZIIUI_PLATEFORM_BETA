@@ -22,10 +22,12 @@ let onShowCategory = () => {};
 let activeCategory = 'All';
 let activeEffectId = null;
 let navigationLocked = false;
-let displayEffects = [...EFFECTS];
+const displayEffects = [...EFFECTS];
 let visibleCardCount = 12;
 const CARD_INCREMENT = 12;
 const collapsedCategories = new Set();
+let viewMode = 'grid';
+let sortMode = 'featured';
 
 function searchQuery() {
   const input = $('searchInput');
@@ -57,6 +59,43 @@ function matchesSearch(effect, query) {
 
 function belongsToCategory(effect, category) {
   return (effect.categories || [effect.cat]).includes(category);
+}
+
+const SORT_MODES = ['featured', 'recent', 'alpha-asc', 'alpha-desc'];
+
+function applySort(effects) {
+  const sorted = [...effects];
+  switch (sortMode) {
+  case 'recent':
+    return sorted.reverse();
+  case 'alpha-asc':
+    return sorted.sort((a, b) => a.name.localeCompare(b.name));
+  case 'alpha-desc':
+    return sorted.sort((a, b) => b.name.localeCompare(a.name));
+  default:
+    return sorted;
+  }
+}
+
+export function getViewMode() {
+  return viewMode;
+}
+
+export function setViewMode(mode) {
+  if (!['grid', 'list'].includes(mode)) {return;}
+  viewMode = mode;
+  renderList();
+}
+
+export function getSortMode() {
+  return sortMode;
+}
+
+export function setSortMode(mode) {
+  if (!SORT_MODES.includes(mode)) {return;}
+  sortMode = mode;
+  visibleCardCount = CARD_INCREMENT;
+  renderList();
 }
 
 function renderCategories() {
@@ -208,7 +247,8 @@ function renderList() {
     allFilter.disabled = navigationLocked;
   }
   syncSearchClearButton();
-  renderCards(visible);
+  const sorted = applySort(visible);
+  renderCards(sorted);
 }
 
 let cardObserver = null;
@@ -349,17 +389,27 @@ function bindCardVideo(card, video) {
 
 export function pauseAllCardVideos() {
   const grid = $('componentGrid');
-  if (!grid) {return;}
-  grid.querySelectorAll('.component-card-video').forEach((video) => {
-    const card = video.closest('.component-card');
-    pauseCardVideo(card, video);
+  const list = $('componentList');
+  [grid, list].filter(Boolean).forEach((container) => {
+    container.querySelectorAll('.component-card-video').forEach((video) => {
+      const card = video.closest('.component-card, .component-list-item');
+      pauseCardVideo(card, video);
+    });
   });
 }
 
 function renderCards(effects) {
   const grid = $('componentGrid');
+  const list = $('componentList');
   if (!grid) {return;}
-  grid.replaceChildren();
+
+  const isList = viewMode === 'list' && list;
+  const container = isList ? list : grid;
+  const other = isList ? grid : list;
+
+  if (other) {other.hidden = true;}
+  container.hidden = false;
+  container.replaceChildren();
 
   // Reset any active observer
   if (cardObserver) {
@@ -367,16 +417,13 @@ function renderCards(effects) {
     cardObserver = null;
   }
 
-  const observer = ('IntersectionObserver' in window && !prefersReducedMotion())
+  const observer = ('IntersectionObserver' in window && !prefersReducedMotion() && !isList)
     ? new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const card = entry.target;
         const video = card.querySelector('.component-card-video');
         if (!video || video.dataset.failed === 'true') {return;}
 
-        // Autoplay when visible in viewport; pause when outside for performance.
-        // Video sources are only loaded after the page has finished loading so
-        // card previews never compete with the initial page resources.
         if (entry.isIntersecting && entry.intersectionRatio >= 0.1) {
           if (!pageLoaded) {return;}
           playCardVideo(card, video);
@@ -393,16 +440,10 @@ function renderCards(effects) {
 
   cardObserver = observer;
 
-  effects.slice(0, visibleCardCount).forEach((effect) => {
-    const card = document.createElement('div');
-    const media = document.createElement('div');
-    const footer = document.createElement('div');
-    const actionGroup = document.createElement('div');
-    const previewBtn = document.createElement('button');
-    const codeBtn = document.createElement('button');
-    const freeBadge = document.createElement('span');
+  const renderBatch = effects.slice(0, visibleCardCount);
 
-    card.className = 'component-card';
+  renderBatch.forEach((effect) => {
+    const card = document.createElement('div');
     card.dataset.id = effect.id;
     card.dataset.videoStatus = getComponentVideoStatus(effect.id);
     card.tabIndex = 0;
@@ -423,124 +464,19 @@ function renderCards(effects) {
           card.setAttribute('aria-disabled', 'false');
           card.setAttribute('tabindex', '0');
         }
-        previewBtn.disabled = _cardDisabled;
-        codeBtn.disabled = _cardDisabled;
       },
       configurable: true,
       enumerable: true
     });
     card.disabled = navigationLocked;
 
-    media.className = 'component-card-art';
-    media.dataset.category = effect.cat.toLowerCase();
-    media.dataset.component = effect.id;
-    media.setAttribute('aria-hidden', 'true');
-
-    const videoSrc = getComponentVideoSource(effect);
-    if (videoSrc) {
-      const video = document.createElement('video');
-      video.className = 'component-card-video';
-      video.dataset.src = videoSrc;
-      video.dataset.loaded = 'false';
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playsInline = true;
-      video.loop = true;
-      video.autoplay = true;
-      video.controls = false;
-      video.preload = 'none';
-      video.setAttribute('playsinline', '');
-      video.setAttribute('webkit-playsinline', '');
-      video.setAttribute('muted', '');
-      video.setAttribute('autoplay', '');
-      video.setAttribute('loop', '');
-      video.removeAttribute('controls');
-      video.setAttribute('aria-hidden', 'true');
-
-      media.append(video);
-      bindCardVideo(card, video);
-      card.addEventListener('mouseenter', () => {
-        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-          playCardVideo(card, video);
-        }
-      });
-      if (cardObserver) {
-        cardObserver.observe(card);
-      } else if (!prefersReducedMotion() && !(typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent || ''))) {
-        playCardVideo(card, video);
-      }
+    if (isList) {
+      buildListCard(card, effect);
+    } else {
+      buildGridCard(card, effect, observer);
     }
 
-    footer.className = 'component-card-footer';
-    actionGroup.className = 'card-action-group';
-
-    previewBtn.type = 'button';
-    previewBtn.className = 'card-action-btn preview-btn';
-    previewBtn.innerHTML = '<i class="ri-play-circle-line" aria-hidden="true"></i> Preview';
-    previewBtn.setAttribute('aria-label', `Preview ${effect.name}`);
-    previewBtn.disabled = navigationLocked;
-
-    codeBtn.type = 'button';
-    codeBtn.className = 'card-action-btn code-btn';
-    codeBtn.innerHTML = '<i class="ri-code-s-slash-line" aria-hidden="true"></i> View Code';
-    codeBtn.setAttribute('aria-label', `View code for ${effect.name}`);
-    codeBtn.disabled = navigationLocked;
-
-    freeBadge.className = 'card-free-badge';
-    freeBadge.textContent = 'FREE';
-
-    actionGroup.append(previewBtn, codeBtn);
-    footer.append(actionGroup, freeBadge);
-
-    card.append(media, footer);
-
-    const triggerPreview = () => {
-      if (card.disabled) {return;}
-      if (onSelectEffect) {onSelectEffect(effect, true);}
-    };
-
-    const triggerViewCode = () => {
-      if (card.disabled) {return;}
-      if (onSelectEffect) {
-        onSelectEffect(effect, true, { view: 'code' });
-        setTimeout(() => {
-          const codePanel = $('codePanel');
-          if (codePanel) {codePanel.focus({ preventScroll: true });}
-        }, 60);
-      }
-    };
-
-    card.addEventListener('click', (event) => {
-      if (event.target.closest('.card-action-btn')) {return;}
-      const touchPreview = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-      if (touchPreview && event.target.closest('.component-card-art')) {
-        const video = card.querySelector('.component-card-video');
-        if (video) {
-          playCardVideo(card, video);
-          return;
-        }
-      }
-      triggerPreview();
-    });
-
-    card.addEventListener('keydown', (event) => {
-      if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        triggerPreview();
-      }
-    });
-
-    previewBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      triggerPreview();
-    });
-
-    codeBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      triggerViewCode();
-    });
-
-    grid.append(card);
+    container.append(card);
   });
 
   const more = $('seeMore');
@@ -550,6 +486,216 @@ function renderCards(effects) {
     more.innerHTML = `<i class="ri-arrow-down-line" aria-hidden="true"></i> See more components (${remaining} remaining)`;
     more.disabled = navigationLocked;
   }
+}
+
+function buildGridCard(card, effect, observer) {
+  card.className = 'component-card';
+  const media = document.createElement('div');
+  const footer = document.createElement('div');
+  const actionGroup = document.createElement('div');
+  const previewBtn = document.createElement('button');
+  const codeBtn = document.createElement('button');
+  const freeBadge = document.createElement('span');
+
+  media.className = 'component-card-art';
+  media.dataset.category = effect.cat.toLowerCase();
+  media.dataset.component = effect.id;
+  media.setAttribute('aria-hidden', 'true');
+
+  const videoSrc = getComponentVideoSource(effect);
+  if (videoSrc) {
+    const video = document.createElement('video');
+    video.className = 'component-card-video';
+    video.dataset.src = videoSrc;
+    video.dataset.loaded = 'false';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.controls = false;
+    video.preload = 'none';
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('muted', '');
+    video.setAttribute('autoplay', '');
+    video.setAttribute('loop', '');
+    video.removeAttribute('controls');
+    video.setAttribute('aria-hidden', 'true');
+
+    media.append(video);
+    bindCardVideo(card, video);
+    card.addEventListener('mouseenter', () => {
+      if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        playCardVideo(card, video);
+      }
+    });
+    if (observer) {
+      observer.observe(card);
+    } else if (!prefersReducedMotion() && !(typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent || ''))) {
+      playCardVideo(card, video);
+    }
+  }
+
+  footer.className = 'component-card-footer';
+  actionGroup.className = 'card-action-group';
+
+  previewBtn.type = 'button';
+  previewBtn.className = 'card-action-btn preview-btn';
+  previewBtn.innerHTML = '<i class="ri-play-circle-line" aria-hidden="true"></i> Preview';
+  previewBtn.setAttribute('aria-label', `Preview ${effect.name}`);
+  previewBtn.disabled = navigationLocked;
+
+  codeBtn.type = 'button';
+  codeBtn.className = 'card-action-btn code-btn';
+  codeBtn.innerHTML = '<i class="ri-code-s-slash-line" aria-hidden="true"></i> View Code';
+  codeBtn.setAttribute('aria-label', `View code for ${effect.name}`);
+  codeBtn.disabled = navigationLocked;
+
+  freeBadge.className = 'card-free-badge';
+  if (effect.free) {
+    freeBadge.textContent = 'FREE';
+  } else {
+    freeBadge.hidden = true;
+  }
+
+  actionGroup.append(previewBtn, codeBtn);
+  footer.append(actionGroup, freeBadge);
+
+  card.append(media, footer);
+
+  attachCardInteractions(card, effect, previewBtn, codeBtn);
+}
+
+function buildListCard(card, effect) {
+  card.className = 'component-list-item';
+  const thumbnail = document.createElement('div');
+  const body = document.createElement('div');
+  const actions = document.createElement('div');
+  const previewBtn = document.createElement('button');
+  const codeBtn = document.createElement('button');
+  const freeBadge = document.createElement('span');
+  const nameEl = document.createElement('span');
+  const noteEl = document.createElement('p');
+
+  thumbnail.className = 'list-item-thumbnail';
+  body.className = 'list-item-body';
+  actions.className = 'list-item-actions';
+  nameEl.className = 'list-item-name';
+  noteEl.className = 'list-item-note';
+
+  nameEl.textContent = effect.name;
+  noteEl.textContent = effect.note;
+
+  const videoSrc = getComponentVideoSource(effect);
+  if (videoSrc) {
+    const video = document.createElement('video');
+    video.className = 'component-card-video';
+    video.dataset.src = videoSrc;
+    video.dataset.loaded = 'false';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.controls = false;
+    video.preload = 'none';
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('muted', '');
+    video.setAttribute('autoplay', '');
+    video.setAttribute('loop', '');
+    video.removeAttribute('controls');
+    video.setAttribute('aria-hidden', 'true');
+    thumbnail.append(video);
+    bindCardVideo(card, video);
+    card.addEventListener('mouseenter', () => {
+      if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        playCardVideo(card, video);
+      }
+    });
+    if (!prefersReducedMotion() && !(typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent || ''))) {
+      playCardVideo(card, video);
+    }
+  }
+
+  previewBtn.type = 'button';
+  previewBtn.className = 'list-item-btn preview-btn';
+  previewBtn.innerHTML = '<i class="ri-play-circle-line" aria-hidden="true"></i> Preview';
+  previewBtn.setAttribute('aria-label', `Preview ${effect.name}`);
+  previewBtn.disabled = navigationLocked;
+
+  codeBtn.type = 'button';
+  codeBtn.className = 'list-item-btn code-btn';
+  codeBtn.innerHTML = '<i class="ri-code-s-slash-line" aria-hidden="true"></i> View Code';
+  codeBtn.setAttribute('aria-label', `View code for ${effect.name}`);
+  codeBtn.disabled = navigationLocked;
+
+  freeBadge.className = 'card-free-badge';
+  if (effect.free) {
+    freeBadge.textContent = 'FREE';
+  } else {
+    freeBadge.hidden = true;
+  }
+
+  actions.append(previewBtn, codeBtn, freeBadge);
+
+  const header = document.createElement('div');
+  header.className = 'list-item-header';
+  header.append(nameEl);
+
+  body.append(header, noteEl);
+  card.append(thumbnail, body, actions);
+
+  attachCardInteractions(card, effect, previewBtn, codeBtn);
+}
+
+function attachCardInteractions(card, effect, previewBtn, codeBtn) {
+  const triggerPreview = () => {
+    if (card.disabled) {return;}
+    if (onSelectEffect) {onSelectEffect(effect, true);}
+  };
+
+  const triggerViewCode = () => {
+    if (card.disabled) {return;}
+    if (onSelectEffect) {
+      onSelectEffect(effect, true, { view: 'code' });
+      setTimeout(() => {
+        const codePanel = $('codePanel');
+        if (codePanel) {codePanel.focus({ preventScroll: true });}
+      }, 60);
+    }
+  };
+
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('.card-action-btn, .list-item-btn')) {return;}
+    const touchPreview = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (touchPreview && event.target.closest('.component-card-art')) {
+      const video = card.querySelector('.component-card-video');
+      if (video) {
+        playCardVideo(card, video);
+        return;
+      }
+    }
+    triggerPreview();
+  });
+
+  card.addEventListener('keydown', (event) => {
+    if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      triggerPreview();
+    }
+  });
+
+  previewBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    triggerPreview();
+  });
+
+  codeBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    triggerViewCode();
+  });
 }
 
 export function showSidebarSkeleton() {
