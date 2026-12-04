@@ -98,6 +98,10 @@
       </nav>
 
       <div class="topbar-actions">
+        <div class="topbar-search">
+          <i class="ri-search-line" aria-hidden="true"></i>
+          <input type="search" id="topbarDocsSearch" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" spellcheck="false">
+        </div>
         <button class="icon-btn" type="button" id="docsMenuToggle" aria-label="Open documentation menu" title="Menu">
           <i class="ri-menu-line" aria-hidden="true"></i>
         </button>
@@ -136,20 +140,25 @@
       </div>
 
       <!-- GETTING STARTED -->
-      <div class="sidebar__group">
-        <p class="sidebar__label">Getting Started</p>
-        <ul class="sidebar__list">
+      <div class="sidebar__group collapsible">
+        <p class="sidebar__label" data-toggle="getting-started-group" aria-expanded="true" aria-controls="getting-started-group">
+          Getting Started <i class="ri-arrow-down-s-line toggle-icon" aria-hidden="true"></i>
+        </p>
+        <ul class="sidebar__list" id="getting-started-group">
           <li><a class="sidebar__link" href="#overview"><i class="ri-sparkling-line" aria-hidden="true"></i> Overview</a></li>
           <li><a class="sidebar__link" href="#what-is-ziiui"><i class="ri-information-line" aria-hidden="true"></i> What is ZiiUI?</a></li>
+          <li><a class="sidebar__link" href="#why-ziiui"><i class="ri-lightbulb-line" aria-hidden="true"></i> Why ZiiUI?</a></li>
           <li><a class="sidebar__link" href="#how-ziiui-works"><i class="ri-flow-chart-line" aria-hidden="true"></i> How ZiiUI Works</a></li>
           <li><a class="sidebar__link" href="#quick-start"><i class="ri-play-circle-line" aria-hidden="true"></i> Quick Start</a></li>
         </ul>
       </div>
 
       <!-- AI CUSTOMIZATION -->
-      <div class="sidebar__group">
-        <p class="sidebar__label">AI Customization</p>
-        <ul class="sidebar__list">
+      <div class="sidebar__group collapsible">
+        <p class="sidebar__label" data-toggle="ai-group" aria-expanded="true" aria-controls="ai-group">
+          AI Customization <i class="ri-arrow-down-s-line toggle-icon" aria-hidden="true"></i>
+        </p>
+        <ul class="sidebar__list" id="ai-group">
           <li><a class="sidebar__link" href="#edit-with-ai"><i class="ri-robot-line" aria-hidden="true"></i> Edit with AI</a></li>
           <li><a class="sidebar__link" href="#writing-prompts"><i class="ri-chat-1-line" aria-hidden="true"></i> Writing Prompts</a></li>
           <li><a class="sidebar__link" href="#code-editor-controls"><i class="ri-code-box-line" aria-hidden="true"></i> Code Editor &amp; Controls</a></li>
@@ -157,20 +166,25 @@
       </div>
 
       <!-- COMPONENT LIBRARY -->
-      <div class="sidebar__group">
-        <p class="sidebar__label">Component Library</p>
-        <ul class="sidebar__list">
+      <div class="sidebar__group collapsible">
+        <p class="sidebar__label" data-toggle="library-group" aria-expanded="true" aria-controls="library-group">
+          Component Library <i class="ri-arrow-down-s-line toggle-icon" aria-hidden="true"></i>
+        </p>
+        <ul class="sidebar__list" id="library-group">
           <li><a class="sidebar__link" href="#component-library"><i class="ri-compass-3-line" aria-hidden="true"></i> Browse Library</a></li>
           <li><a class="sidebar__link" href="#categories"><i class="ri-layout-grid-line" aria-hidden="true"></i> Categories</a></li>
           <li><a class="sidebar__link" href="#live-preview"><i class="ri-eye-line" aria-hidden="true"></i> Live Preview</a></li>
           <li><a class="sidebar__link" href="#code-export"><i class="ri-file-copy-line" aria-hidden="true"></i> Code &amp; Export</a></li>
+          <li><a class="sidebar__link" href="#component-catalog"><i class="ri-list-check-line" aria-hidden="true"></i> Component Catalog</a></li>
         </ul>
       </div>
 
       <!-- INTEGRATION -->
-      <div class="sidebar__group">
-        <p class="sidebar__label">Integration</p>
-        <ul class="sidebar__list">
+      <div class="sidebar__group collapsible">
+        <p class="sidebar__label" data-toggle="integration-group" aria-expanded="true" aria-controls="integration-group">
+          Integration <i class="ri-arrow-down-s-line toggle-icon" aria-hidden="true"></i>
+        </p>
+        <ul class="sidebar__list" id="integration-group">
           <li><a class="sidebar__link" href="#adding-to-your-site"><i class="ri-terminal-box-line" aria-hidden="true"></i> Adding to Your Site</a></li>
           <li><a class="sidebar__link" href="#dependencies"><i class="ri-puzzle-line" aria-hidden="true"></i> Dependencies</a></li>
           <li><a class="sidebar__link" href="#customizing-code"><i class="ri-tools-line" aria-hidden="true"></i> Customizing Code</a></li>
@@ -179,12 +193,13 @@
       </div>
 
       <!-- SUPPORT & REFERENCE -->
-      <div class="sidebar__group">
-        <p class="sidebar__label">Support &amp; Reference</p>
-        <ul class="sidebar__list">
+      <div class="sidebar__group collapsible">
+        <p class="sidebar__label" data-toggle="support-group" aria-expanded="true" aria-controls="support-group">
+          Support &amp; Reference <i class="ri-arrow-down-s-line toggle-icon" aria-hidden="true"></i>
+        </p>
+        <ul class="sidebar__list" id="support-group">
           <li><a class="sidebar__link" href="#faq"><i class="ri-questionnaire-line" aria-hidden="true"></i> FAQ</a></li>
           <li><a class="sidebar__link" href="#troubleshooting"><i class="ri-error-warning-line" aria-hidden="true"></i> Troubleshooting</a></li>
-          <li><a class="sidebar__link" href="#component-catalog"><i class="ri-list-check-line" aria-hidden="true"></i> Component Catalog</a></li>
         </ul>
       </div>
 
@@ -252,13 +267,25 @@
         <p>
           ZiiUI combines an interactive component library with an AI-assisted editing workflow, making it easier to experiment with motion-based interfaces and integrate them into frontend projects.
         </p>
+      </section>
 
-        <h3>Why ZiiUI?</h3>
+      <hr>
+
+      <!-- ====================================================
+           SECTION 02B — WHY ZIIUI?
+           ==================================================== -->
+      <section id="why-ziiui">
+        <h2>Why ZiiUI?</h2>
+        <p>
+          ZiiUI focuses on reusable components, animation-driven interactions, live previews and accessible source code.
+        </p>
         <ul class="list">
-          <li>Explore creative and interactive UI components.</li>
-          <li>Understand how animations and interactions work.</li>
-          <li>Customize existing components with AI assistance.</li>
-          <li>Copy and integrate standalone code into frontend projects.</li>
+          <li>Explore creative frontend components.</li>
+          <li>Discover motion and interaction patterns.</li>
+          <li>Preview components before implementation.</li>
+          <li>Customize supported components with AI.</li>
+          <li>Inspect and copy component source code.</li>
+          <li>Integrate components into existing frontend projects.</li>
         </ul>
       </section>
 
@@ -767,37 +794,60 @@
            ==================================================== -->
       <section id="faq">
         <h2>Frequently Asked Questions</h2>
-
-        <div class="steps cols-2">
-          <div class="step">
-            <span class="step__num">Q1</span>
-            <h3 class="step__title">What is ZiiUI?</h3>
-            <p class="step__desc">ZiiUI is a motion-focused UI component library for exploring, previewing, customizing, and integrating interactive frontend components.</p>
+        <div class="faq-accordion">
+          <div class="faq-item">
+            <button class="faq-btn" aria-expanded="false" aria-controls="faq-q1">
+              What is ZiiUI?
+              <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+            </button>
+            <div class="faq-panel" id="faq-q1">
+              <p>ZiiUI is a motion-focused UI component library for exploring, previewing, customizing, and integrating interactive frontend components.</p>
+            </div>
           </div>
-          <div class="step">
-            <span class="step__num">Q2</span>
-            <h3 class="step__title">Can I use components in my own projects?</h3>
-            <p class="step__desc">Yes. You can inspect and copy component code and integrate it into your frontend project, subject to the applicable component and project requirements.</p>
+          <div class="faq-item">
+            <button class="faq-btn" aria-expanded="false" aria-controls="faq-q2">
+              Can I use components in my own projects?
+              <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+            </button>
+            <div class="faq-panel" id="faq-q2">
+              <p>Yes. You can inspect and copy component code and integrate it into your frontend project, subject to the applicable component and project requirements.</p>
+            </div>
           </div>
-          <div class="step">
-            <span class="step__num">Q3</span>
-            <h3 class="step__title">Does every component require GSAP?</h3>
-            <p class="step__desc">No. Dependencies vary by component. Check the relevant component implementation.</p>
+          <div class="faq-item">
+            <button class="faq-btn" aria-expanded="false" aria-controls="faq-q3">
+              Does every component require GSAP?
+              <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+            </button>
+            <div class="faq-panel" id="faq-q3">
+              <p>No. Dependencies vary by component. Check the relevant component implementation.</p>
+            </div>
           </div>
-          <div class="step">
-            <span class="step__num">Q4</span>
-            <h3 class="step__title">Can I customize components?</h3>
-            <p class="step__desc">Yes. You can inspect and modify component source code. AI-assisted customization is also available through the AI Editor.</p>
+          <div class="faq-item">
+            <button class="faq-btn" aria-expanded="false" aria-controls="faq-q4">
+              Can I customize components?
+              <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+            </button>
+            <div class="faq-panel" id="faq-q4">
+              <p>Yes. You can inspect and modify component source code. AI-assisted customization is also available through the AI Editor.</p>
+            </div>
           </div>
-          <div class="step">
-            <span class="step__num">Q5</span>
-            <h3 class="step__title">Can I preview components before using them?</h3>
-            <p class="step__desc">Yes. Use the Preview action available in the component gallery.</p>
+          <div class="faq-item">
+            <button class="faq-btn" aria-expanded="false" aria-controls="faq-q5">
+              Can I preview components before using them?
+              <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+            </button>
+            <div class="faq-panel" id="faq-q5">
+              <p>Yes. Use the Preview action available in the component gallery.</p>
+            </div>
           </div>
-          <div class="step">
-            <span class="step__num">Q6</span>
-            <h3 class="step__title">Does ZiiUI support responsive layouts?</h3>
-            <p class="step__desc">Components should be checked individually for their responsive behavior. Review the preview and source code before integration.</p>
+          <div class="faq-item">
+            <button class="faq-btn" aria-expanded="false" aria-controls="faq-q6">
+              Does ZiiUI support responsive layouts?
+              <i class="ri-arrow-down-s-line chevron" aria-hidden="true"></i>
+            </button>
+            <div class="faq-panel" id="faq-q6">
+              <p>Components should be checked individually for their responsive behavior. Review the preview and source code before integration.</p>
+            </div>
           </div>
         </div>
       </section>
