@@ -559,6 +559,34 @@ body {
   background: transparent;
 }
 
+/* Custom thin scrollbar for the sidebar component list */
+.component-nav,
+#nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+}
+
+.component-nav::-webkit-scrollbar,
+#nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.component-nav::-webkit-scrollbar-thumb,
+#nav::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+  border-radius: 999px;
+}
+
+.component-nav::-webkit-scrollbar-thumb:hover,
+#nav::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.component-nav::-webkit-scrollbar-track,
+#nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .side-label {
   font-size: .64rem;
   font-weight: 800;
@@ -3252,11 +3280,10 @@ pre {
 .sidebar-gallery-link {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 36px;
-  padding: .4rem .55rem;
+  padding: .4rem .85rem;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
@@ -3341,7 +3368,7 @@ pre {
 .component-group-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: .5rem;
   margin: 0;
   padding: 0 .45rem .25rem;
@@ -3350,6 +3377,10 @@ pre {
   font-weight: 750;
   letter-spacing: .11em;
   text-transform: uppercase;
+}
+
+.component-group-toggle {
+  margin-left: auto;
 }
 
 .component-group-count {
@@ -3389,8 +3420,8 @@ pre {
 }
 
 .component-link[aria-current="true"] {
-  border-color: var(--line2);
   background: var(--raise);
+  border-color: var(--line);
   color: var(--fg);
   font-weight: 600;
 }
@@ -4147,9 +4178,9 @@ pre {
 }
 
 .app .component-link[aria-current="true"] {
-  border-color: var(--acc-line);
-  background: var(--acc-soft);
-  color: var(--acc);
+  background: var(--raise);
+  border-color: var(--line);
+  color: var(--fg);
 }
 
 .app .component-link-name {
@@ -4168,14 +4199,14 @@ pre {
 
 .app .component-group-heading {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   margin: 0;
   padding: 0 .45rem .25rem;
   color: var(--text-muted);
   font-size: .62rem;
   font-weight: 750;
-  letter-spacing: .11em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .app .component-group-list {

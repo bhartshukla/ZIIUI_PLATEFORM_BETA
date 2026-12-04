@@ -770,21 +770,6 @@ export function showMoreComponents() {
   if (more && !more.hidden) {more.focus();}
 }
 
-export function shuffleComponents() {
-  CATEGORIES.forEach((category) => {
-    const group = displayEffects.filter((effect) => belongsToCategory(effect, category));
-    for (let index = group.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [group[index], group[swapIndex]] = [group[swapIndex], group[index]];
-    }
-    const queue = [...group];
-    displayEffects = displayEffects.map((effect) =>
-      belongsToCategory(effect, category) ? queue.shift() : effect
-    );
-  });
-  renderList();
-}
-
 export function openSidebar() {
   const side = $('sidePanel');
   const overlay = $('sideOverlay');
@@ -854,8 +839,6 @@ export function setNavigationLocked(locked) {
   if (clearBtn) {clearBtn.disabled = navigationLocked;}
   const more = $('seeMore');
   if (more) {more.disabled = navigationLocked;}
-  const shuffle = $('shuffleComponents');
-  if (shuffle) {shuffle.disabled = navigationLocked;}
   const banner = $('aiLockBanner');
   if (banner) {banner.hidden = !navigationLocked;}
 }
