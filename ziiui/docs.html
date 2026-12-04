@@ -7,7 +7,7 @@
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <title>Docs ZiiUI</title>
   <meta name="description" content="ZiiUI documentation: learn how to build interactive websites with motion UI components. Explore animations, customize with AI, preview live, and copy production-ready code.">
-  <meta name="theme-color" content="#050608">
+  <meta name="theme-color" content="#000000">
   <link rel="canonical" href="https://bhartshukla.github.io/ZIIUI_PLATEFORM_BETA/ziiui/docs.html">
 
   <meta property="og:type" content="website">
@@ -69,7 +69,7 @@
     .logo { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; color: var(--fg); border-radius: 8px; padding: .2rem .4rem; height: 40px; }
     .logo-mark { height: 28px; width: auto; max-width: 140px; aspect-ratio: 895 / 348; object-fit: contain; border-radius: 6px; }
     .beta-badge { font-size: .58rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-2); background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 999px; padding: .15rem .5rem; line-height: 1; margin-left: .15rem; }
-    .skip { position: absolute; left: -9999px; top: 0; background: var(--acc); color: #fff; padding: .5rem 1rem; border-radius: 0 0 8px 0; z-index: 999; font-weight: 600; font-size: .85rem; }
+    .skip { position: absolute; left: -9999px; top: 0; background: var(--fg); color: var(--bg); padding: .5rem 1rem; border-radius: 0 0 8px 0; z-index: 999; font-weight: 600; font-size: .85rem; }
     .skip:focus { left: 0; }
   </style>
   <link rel="stylesheet" href="/src/styles/docs.css">
@@ -82,7 +82,7 @@
   <div class="side-overlay" id="sideOverlay" aria-hidden="true"></div>
 
   <!-- ============================================================
-       TOP BAR (Clean, Production-Ready, No Underlines)
+       TOP BAR
        ============================================================ -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -112,7 +112,7 @@
   </header>
 
   <!-- ============================================================
-       SHELL (DOUBLE SIDEBAR: LEFT NAV + CENTER CONTENT + RIGHT TOC)
+       SHELL (THREE COLUMN: LEFT SIDEBAR | CENTER CONTENT | RIGHT TOC)
        ============================================================ -->
   <div class="shell" id="top">
 
@@ -139,20 +139,20 @@
       <div class="sidebar__group">
         <p class="sidebar__label">Getting Started</p>
         <ul class="sidebar__list">
-          <li><a class="sidebar__link" href="#hero"><i class="ri-sparkling-line" aria-hidden="true"></i> Overview</a></li>
+          <li><a class="sidebar__link" href="#overview"><i class="ri-sparkling-line" aria-hidden="true"></i> Overview</a></li>
           <li><a class="sidebar__link" href="#what-is-ziiui"><i class="ri-information-line" aria-hidden="true"></i> What is ZiiUI?</a></li>
-          <li><a class="sidebar__link" href="#how-ziiui-works"><i class="ri-flow-chart" aria-hidden="true"></i> How ZiiUI Works</a></li>
-          <li><a class="sidebar__link" href="#getting-started"><i class="ri-play-circle-line" aria-hidden="true"></i> Quick Start</a></li>
+          <li><a class="sidebar__link" href="#how-ziiui-works"><i class="ri-flow-chart-line" aria-hidden="true"></i> How ZiiUI Works</a></li>
+          <li><a class="sidebar__link" href="#quick-start"><i class="ri-play-circle-line" aria-hidden="true"></i> Quick Start</a></li>
         </ul>
       </div>
 
-      <!-- EDIT WITH AI -->
+      <!-- AI CUSTOMIZATION -->
       <div class="sidebar__group">
         <p class="sidebar__label">AI Customization</p>
         <ul class="sidebar__list">
-          <li><a class="sidebar__link" href="#ai-editing-guide"><i class="ri-robot-line" aria-hidden="true"></i> Edit with AI</a></li>
+          <li><a class="sidebar__link" href="#edit-with-ai"><i class="ri-robot-line" aria-hidden="true"></i> Edit with AI</a></li>
           <li><a class="sidebar__link" href="#writing-prompts"><i class="ri-chat-1-line" aria-hidden="true"></i> Writing Prompts</a></li>
-          <li><a class="sidebar__link" href="#using-the-code-editor"><i class="ri-code-box-line" aria-hidden="true"></i> Code Editor &amp; Controls</a></li>
+          <li><a class="sidebar__link" href="#code-editor-controls"><i class="ri-code-box-line" aria-hidden="true"></i> Code Editor &amp; Controls</a></li>
         </ul>
       </div>
 
@@ -160,10 +160,10 @@
       <div class="sidebar__group">
         <p class="sidebar__label">Component Library</p>
         <ul class="sidebar__list">
-          <li><a class="sidebar__link" href="#explore-components"><i class="ri-compass-3-line" aria-hidden="true"></i> Browse Library</a></li>
-          <li><a class="sidebar__link" href="#component-categories"><i class="ri-layout-grid-line" aria-hidden="true"></i> Categories</a></li>
-          <li><a class="sidebar__link" href="#preview-components"><i class="ri-eye-line" aria-hidden="true"></i> Live Preview</a></li>
-          <li><a class="sidebar__link" href="#copy-component-code"><i class="ri-file-copy-line" aria-hidden="true"></i> Code &amp; Export</a></li>
+          <li><a class="sidebar__link" href="#component-library"><i class="ri-compass-3-line" aria-hidden="true"></i> Browse Library</a></li>
+          <li><a class="sidebar__link" href="#categories"><i class="ri-layout-grid-line" aria-hidden="true"></i> Categories</a></li>
+          <li><a class="sidebar__link" href="#live-preview"><i class="ri-eye-line" aria-hidden="true"></i> Live Preview</a></li>
+          <li><a class="sidebar__link" href="#code-export"><i class="ri-file-copy-line" aria-hidden="true"></i> Code &amp; Export</a></li>
         </ul>
       </div>
 
@@ -171,21 +171,20 @@
       <div class="sidebar__group">
         <p class="sidebar__label">Integration</p>
         <ul class="sidebar__list">
-          <li><a class="sidebar__link" href="#integration-guide"><i class="ri-terminal-box-line" aria-hidden="true"></i> Adding to Your Site</a></li>
-          <li><a class="sidebar__link" href="#dependencies-guide"><i class="ri-puzzle-line" aria-hidden="true"></i> Dependencies</a></li>
-          <li><a class="sidebar__link" href="#customize-your-component"><i class="ri-tools-line" aria-hidden="true"></i> Customizing Code</a></li>
-          <li><a class="sidebar__link" href="#workflow-comparison"><i class="ri-git-merge-line" aria-hidden="true"></i> Choosing Workflow</a></li>
+          <li><a class="sidebar__link" href="#adding-to-your-site"><i class="ri-terminal-box-line" aria-hidden="true"></i> Adding to Your Site</a></li>
+          <li><a class="sidebar__link" href="#dependencies"><i class="ri-puzzle-line" aria-hidden="true"></i> Dependencies</a></li>
+          <li><a class="sidebar__link" href="#customizing-code"><i class="ri-tools-line" aria-hidden="true"></i> Customizing Code</a></li>
+          <li><a class="sidebar__link" href="#choosing-workflow"><i class="ri-git-merge-line" aria-hidden="true"></i> Choosing Workflow</a></li>
         </ul>
       </div>
 
-      <!-- SUPPORT & TECHNICAL -->
+      <!-- SUPPORT & REFERENCE -->
       <div class="sidebar__group">
         <p class="sidebar__label">Support &amp; Reference</p>
         <ul class="sidebar__list">
           <li><a class="sidebar__link" href="#faq"><i class="ri-questionnaire-line" aria-hidden="true"></i> FAQ</a></li>
           <li><a class="sidebar__link" href="#troubleshooting"><i class="ri-error-warning-line" aria-hidden="true"></i> Troubleshooting</a></li>
-          <li><a class="sidebar__link" href="#component-reference"><i class="ri-list-check" aria-hidden="true"></i> Component Catalog</a></li>
-          <li><a class="sidebar__link" href="#developer-reference"><i class="ri-cpu-line" aria-hidden="true"></i> Developer Reference</a></li>
+          <li><a class="sidebar__link" href="#component-catalog"><i class="ri-list-check-line" aria-hidden="true"></i> Component Catalog</a></li>
         </ul>
       </div>
 
@@ -197,10 +196,10 @@
     <main class="main" id="main">
 
       <!-- ====================================================
-           HERO
+           SECTION 01 — OVERVIEW
            ==================================================== -->
-      <section id="hero">
-        <p class="eyebrow"><i class="ri-sparkling-2-line" aria-hidden="true"></i> Documentation · Motion Library</p>
+      <section id="overview">
+        <p class="eyebrow">Documentation · Motion Library</p>
         <h1>ZiiUI — Motion, Made Interactive</h1>
         <p class="lead">
           A high-performance animation and interactive UI component library. Explore ready-to-use motion components,
@@ -210,29 +209,29 @@
         <div class="hero-actions">
           <a class="btn btn-primary" href="index.html"><i class="ri-compass-3-line" aria-hidden="true"></i> Explore Components</a>
           <a class="btn btn-secondary" href="ai.html"><i class="ri-sparkling-2-line" aria-hidden="true"></i> Open AI Editor</a>
-          <a class="btn btn-ghost" href="#getting-started"><i class="ri-play-line" aria-hidden="true"></i> Quick Start</a>
+          <a class="btn btn-ghost" href="#quick-start"><i class="ri-play-line" aria-hidden="true"></i> Quick Start</a>
         </div>
 
         <div class="steps cols-4">
           <div class="step">
-            <span class="step__num"><i class="ri-flashlight-line" aria-hidden="true"></i> Motion</span>
+            <span class="step__num">Motion</span>
             <h3 class="step__title">Animation-First</h3>
-            <p class="step__desc">Engineered with GSAP, ScrollTrigger, Lenis, and Three.js shader effects.</p>
+            <p class="step__desc">Engineered with GSAP, ScrollTrigger, Lenis, and Three.js shader effects to create expressive and interactive web experiences.</p>
           </div>
           <div class="step">
-            <span class="step__num"><i class="ri-robot-line" aria-hidden="true"></i> Smart</span>
-            <h3 class="step__title">AI Customization</h3>
-            <p class="step__desc">Describe changes in natural language while keeping source designs intact.</p>
+            <span class="step__num">AI Customization</span>
+            <h3 class="step__title">AI-Powered Editing</h3>
+            <p class="step__desc">Describe the changes you want in natural language and customize component code while preserving its original design and behavior.</p>
           </div>
           <div class="step">
-            <span class="step__num"><i class="ri-code-s-slash-line" aria-hidden="true"></i> Zero Setup</span>
+            <span class="step__num">Zero Setup</span>
             <h3 class="step__title">Copy &amp; Paste</h3>
-            <p class="step__desc">Copy standalone HTML, CSS, and JS or download self-contained files.</p>
+            <p class="step__desc">Explore standalone HTML, CSS, and JavaScript implementations and use the generated code in existing frontend projects.</p>
           </div>
           <div class="step">
-            <span class="step__num"><i class="ri-eye-line" aria-hidden="true"></i> Interactive</span>
-            <h3 class="step__title">Live Preview Lab</h3>
-            <p class="step__desc">Test scroll triggers, pointer tracking, and responsive behavior in real time.</p>
+            <span class="step__num">Interactive</span>
+            <h3 class="step__title">Live Preview</h3>
+            <p class="step__desc">Explore component animations, test interactions, and inspect responsive behavior through an interactive preview environment.</p>
           </div>
         </div>
       </section>
@@ -240,57 +239,60 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: WHAT IS ZIIUI?
+           SECTION 02 — WHAT IS ZIIUI?
            ==================================================== -->
       <section id="what-is-ziiui">
         <h2>What is ZiiUI?</h2>
         <p>
-          ZiiUI is a curated component platform designed to bring high-end motion, micro-interactions, and visual polish
-          to web creators and developers without the overhead of starting every complex animation from scratch.
+          ZiiUI is a curated component platform designed to bring high-end motion, micro-interactions, and visual polish to modern web interfaces.
         </p>
         <p>
-          Instead of wrestling with mathematical easing functions, shader uniforms, or scroll-pinning calculations,
-          you can browse pre-built components, inspect their live behavior, make AI-assisted adjustments, and copy clean,
-          production-ready code into any tech stack.
+          Instead of building complex animations from scratch, developers can explore ready-made components, inspect their implementation, preview their behavior, and customize them according to their project requirements.
+        </p>
+        <p>
+          ZiiUI combines an interactive component library with an AI-assisted editing workflow, making it easier to experiment with motion-based interfaces and integrate them into frontend projects.
         </p>
 
-        <div class="callout callout--tip">
-          <i class="ri-lightbulb-flash-line" aria-hidden="true"></i>
-          <div>
-            <strong>Zero configuration needed.</strong> You can explore and preview every component without writing a line of code. All copied components include standalone CDN dependencies so you can run them immediately in any browser.
-          </div>
-        </div>
+        <h3>Why ZiiUI?</h3>
+        <ul class="list">
+          <li>Explore creative and interactive UI components.</li>
+          <li>Understand how animations and interactions work.</li>
+          <li>Customize existing components with AI assistance.</li>
+          <li>Copy and integrate standalone code into frontend projects.</li>
+        </ul>
       </section>
 
+      <hr>
+
       <!-- ====================================================
-           SECTION: HOW ZIIUI WORKS
+           SECTION 03 — HOW ZIIUI WORKS
            ==================================================== -->
       <section id="how-ziiui-works">
         <h2>How ZiiUI Works</h2>
         <p>
-          ZiiUI provides a streamlined 4-step workflow from discovery to deployment:
+          Explore, understand, customize and integrate components through a simple workflow.
         </p>
 
         <div class="steps cols-4">
           <div class="step">
-            <span class="step__num">01 Explore</span>
-            <h3 class="step__title">Browse Library</h3>
-            <p class="step__desc">Search through seven categories: Web, Menus, Interactive, Scroll, Shader, Footer, and Text.</p>
+            <span class="step__num">01</span>
+            <h3 class="step__title">Explore</h3>
+            <p class="step__desc">Browse the component library and discover animations, interactions, and creative interface patterns.</p>
           </div>
           <div class="step">
-            <span class="step__num">02 Preview</span>
-            <h3 class="step__title">Test Interactivity</h3>
-            <p class="step__desc">Interact with live physics, scroll listeners, cursor trails, and responsive breakpoints.</p>
+            <span class="step__num">02</span>
+            <h3 class="step__title">Preview</h3>
+            <p class="step__desc">Open any component to inspect its animation, layout, and interactive behavior.</p>
           </div>
           <div class="step">
-            <span class="step__num">03 Customize</span>
-            <h3 class="step__title">Personalize Design</h3>
-            <p class="step__desc">Prompt the AI Editor with your design requirements or edit HTML, CSS, and JS directly.</p>
+            <span class="step__num">03</span>
+            <h3 class="step__title">Customize</h3>
+            <p class="step__desc">Use the AI Editor to describe the changes you want and refine the component code.</p>
           </div>
           <div class="step">
-            <span class="step__num">04 Copy &amp; Build</span>
-            <h3 class="step__title">Export Code</h3>
-            <p class="step__desc">Copy the full standalone bundle or specific sections into your website or web application.</p>
+            <span class="step__num">04</span>
+            <h3 class="step__title">Integrate</h3>
+            <p class="step__desc">Copy the required HTML, CSS, and JavaScript and add them to your project.</p>
           </div>
         </div>
       </section>
@@ -298,47 +300,43 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: QUICK START
+           SECTION 04 — QUICK START
            ==================================================== -->
-      <section id="getting-started">
+      <section id="quick-start">
         <h2>Quick Start</h2>
         <p>
-          Get any animated component running in your project in less than two minutes:
+          Start exploring ZiiUI components and integrate them into your frontend project.
         </p>
 
-        <ol class="list list--num">
-          <li><strong>Select a Component:</strong> Open the <a href="index.html">Components Library</a> and pick any component card.</li>
-          <li><strong>Inspect Live Preview:</strong> Interact with the preview canvas to verify animation speed, hover states, and gestures.</li>
-          <li><strong>Switch to Code:</strong> Click the <strong>Code</strong> tab to inspect the clean markup, CSS styling, and JavaScript logic.</li>
-          <li><strong>Copy Full Component:</strong> Click <strong>Copy Full Component</strong> to copy the self-contained bundle with required CDNs.</li>
-          <li><strong>Paste &amp; Run:</strong> Paste into an <code>index.html</code> file in your project and serve via any local dev server or static host.</li>
-        </ol>
+        <h3>Step 1 — Browse Components</h3>
+        <p>
+          Open the Components page and select a component from the available categories.
+        </p>
 
-        <div class="code">
-          <div class="code__head">
-            <span class="code__lang">HTML · Standalone Example</span>
-            <button class="code__copy" type="button" data-copy="#exampleCode" aria-label="Copy code snippet">
-              <i class="ri-file-copy-line" aria-hidden="true"></i> Copy
-            </button>
-          </div>
-          <pre id="exampleCode"><code><span class="tok-tag">&lt;!DOCTYPE html&gt;</span>
-<span class="tok-tag">&lt;html lang=</span><span class="tok-str">"en"</span><span class="tok-tag">&gt;</span>
-<span class="tok-tag">&lt;head&gt;</span>
-  <span class="tok-tag">&lt;meta charset=</span><span class="tok-str">"UTF-8"</span><span class="tok-tag">&gt;</span>
-  <span class="tok-tag">&lt;title&gt;</span>ZiiUI Animated Component<span class="tok-tag">&lt;/title&gt;</span>
-  <span class="tok-com">&lt;!-- GSAP CDN dependency --&gt;</span>
-  <span class="tok-tag">&lt;script src=</span><span class="tok-str">"https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"</span><span class="tok-tag">&gt;&lt;/script&gt;</span>
-<span class="tok-tag">&lt;/head&gt;</span>
-<span class="tok-tag">&lt;body&gt;</span>
-  <span class="tok-com">&lt;!-- Paste component markup and styles here --&gt;</span>
-<span class="tok-tag">&lt;/body&gt;</span>
-<span class="tok-tag">&lt;/html&gt;</span></code></pre>
-        </div>
+        <h3>Step 2 — Preview the Component</h3>
+        <p>
+          Use Preview to inspect its animation and interaction.
+        </p>
+
+        <h3>Step 3 — View the Code</h3>
+        <p>
+          Open View Code to inspect the HTML, CSS, and JavaScript implementation.
+        </p>
+
+        <h3>Step 4 — Copy the Code</h3>
+        <p>
+          Copy the required code and adapt it to your project structure.
+        </p>
+
+        <h3>Step 5 — Integrate and Test</h3>
+        <p>
+          Add the code to your application, load the required dependencies, and test the component in your target environment.
+        </p>
 
         <div class="callout callout--note">
           <i class="ri-information-line" aria-hidden="true"></i>
           <div>
-            <strong>Do I need npm or a build step?</strong> No npm packages are required for copied components. All external animation engines (GSAP, Three.js, Lenis) are loaded via standard lightweight CDNs.
+            Implementation requirements may vary depending on the component and its dependencies.
           </div>
         </div>
       </section>
@@ -346,117 +344,38 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: EDIT WITH AI
+           SECTION 05 — EDIT WITH AI
            ==================================================== -->
-      <section id="ai-editing-guide">
-        <p class="eyebrow"><i class="ri-robot-line" aria-hidden="true"></i> Feature</p>
+      <section id="edit-with-ai">
         <h2>Edit with AI</h2>
         <p>
-          Have a specific color scheme, typography style, or layout shift in mind? Describe what you want to change in plain English, and ZiiUI's integrated AI engine adapts the component for you.
+          Customize existing components using natural language instructions.
         </p>
-
-        <div class="steps cols-3">
-          <div class="step">
-            <span class="step__num">Step 1</span>
-            <h3 class="step__title">Select &amp; Open</h3>
-            <p class="step__desc">Click "Edit with AI" on any component card or navigate to the AI Editor.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">Step 2</span>
-            <h3 class="step__title">Prompt Your Vision</h3>
-            <p class="step__desc">Describe exact color palettes, fonts, speeds, or layout rules you need.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">Step 3</span>
-            <h3 class="step__title">Review &amp; Refine</h3>
-            <p class="step__desc">Compare Original vs AI Edited versions side by side in the live canvas.</p>
-          </div>
-        </div>
-
-        <div class="callout callout--tip">
-          <i class="ri-shield-check-line" aria-hidden="true"></i>
-          <div>
-            <strong>Non-destructive draft protection.</strong> AI modifications are saved as an editable draft. The original component code is always preserved, and you can click <strong>Reset to Original</strong> at any point to restore the defaults.
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================
-           SECTION: WRITING PROMPTS
-           ==================================================== -->
-      <section id="writing-prompts">
-        <h3>Writing Effective Prompts</h3>
         <p>
-          Here are tested prompt examples you can copy and adapt when customizing components:
+          ZiiUI AI Editor allows developers to describe design and behavior changes without manually rewriting every part of a component.
         </p>
-
-        <div class="steps cols-3">
-          <div class="step">
-            <span class="step__num">Visual Theme</span>
-            <h3 class="step__title">Palette &amp; Contrast</h3>
-            <p class="step__desc"><em>"Change background to #0d1117, make cards #161b22 with subtle 1px border #30363d, and use electric blue accents."</em></p>
-          </div>
-          <div class="step">
-            <span class="step__num">Typography</span>
-            <h3 class="step__title">Font &amp; Hierarchy</h3>
-            <p class="step__desc"><em>"Use Inter font, increase the heading size to 2.5rem with tight letter-spacing, and make body text softer gray."</em></p>
-          </div>
-          <div class="step">
-            <span class="step__num">Animation</span>
-            <h3 class="step__title">Timing &amp; Ease</h3>
-            <p class="step__desc"><em>"Make the reveal animation 30% slower with an exponential ease-out curve and increase stagger delay between items."</em></p>
-          </div>
-          <div class="step">
-            <span class="step__num">Layout</span>
-            <h3 class="step__title">Grid &amp; Spacing</h3>
-            <p class="step__desc"><em>"Convert the card layout into a 3-column grid on desktop and single column with swipe support on mobile."</em></p>
-          </div>
-          <div class="step">
-            <span class="step__num">Buttons</span>
-            <h3 class="step__title">Controls &amp; Badges</h3>
-            <p class="step__desc"><em>"Add a primary blue action button with an arrow icon and smooth hover lift effect to each card."</em></p>
-          </div>
-          <div class="step">
-            <span class="step__num">Interactivity</span>
-            <h3 class="step__title">Pointer &amp; Focus</h3>
-            <p class="step__desc"><em>"Add a subtle glow effect around the cursor follower and increase the magnetic pull distance."</em></p>
-          </div>
-        </div>
-      </section>
-
-      <hr>
-
-      <!-- ====================================================
-           SECTION: INTEGRATED CODE EDITOR
-           ==================================================== -->
-      <section id="using-the-code-editor">
-        <h2>Integrated Code Editor &amp; Controls</h2>
-        <p>
-          Every component provides a built-in code view with split tabs, live preview sync, and direct code export:
-        </p>
-
-        <div class="steps cols-3">
-          <div class="step">
-            <span class="step__num">HTML</span>
-            <h3 class="step__title">Structure Tab</h3>
-            <p class="step__desc">Inspect clean semantic markup, custom data attributes, and SVG definitions.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">CSS</span>
-            <h3 class="step__title">Style Tab</h3>
-            <p class="step__desc">Review CSS variables, responsive media queries, keyframes, and layout rules.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">JavaScript</span>
-            <h3 class="step__title">Logic Tab</h3>
-            <p class="step__desc">Fine-tune GSAP timelines, ScrollTrigger pinners, shader loops, and event listeners.</p>
-          </div>
-        </div>
 
         <div class="callout callout--note">
-          <i class="ri-keyboard-line" aria-hidden="true"></i>
+          <i class="ri-chat-1-line" aria-hidden="true"></i>
           <div>
-            <strong>Live Sync &amp; Auto Preview.</strong> Toggle the live preview to immediately see your code edits rendered in real time. If needed, click <strong>Reset</strong> to instantly restore default code.
+            <strong>Example:</strong> "I want to change the background to black, increase the heading size, and make the entrance animation smoother."
+          </div>
+        </div>
+
+        <h3>AI Editing Workflow</h3>
+        <ol class="list">
+          <li>Select a component.</li>
+          <li>Open the AI Editor.</li>
+          <li>Describe the required changes.</li>
+          <li>Review the generated modifications.</li>
+          <li>Preview the updated result.</li>
+          <li>Apply or copy the final code.</li>
+        </ol>
+
+        <div class="callout callout--note">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          <div>
+            AI-generated changes should always be reviewed before using them in production.
           </div>
         </div>
       </section>
@@ -464,106 +383,182 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: COMPONENT LIBRARY & CATEGORIES
+           SECTION 06 — WRITING PROMPTS
            ==================================================== -->
-      <section id="explore-components">
-        <p class="eyebrow"><i class="ri-compass-3-line" aria-hidden="true"></i> Catalog</p>
-        <h2>Component Library</h2>
+      <section id="writing-prompts">
+        <h2>Writing Effective Prompts</h2>
         <p>
-          Browse ZiiUI's collection of animated UI components organized into focused motion domains:
-        </p>
-      </section>
-
-      <section id="component-categories">
-        <h3>Component Categories</h3>
-        <div class="comp-grid">
-          <div class="comp">
-            <div class="comp__name"><i class="ri-layout-2-line" aria-hidden="true"></i> Web Components</div>
-            <p class="comp__note">Hero sections, split scrolling cards, and engaging landing page layouts.</p>
-            <span class="comp__tag">Web · GSAP, ScrollTrigger, Lenis</span>
-          </div>
-
-          <div class="comp">
-            <div class="comp__name"><i class="ri-menu-line" aria-hidden="true"></i> Menus &amp; Navigation</div>
-            <p class="comp__note">Grid ripple reveals, morphing curved SVG sheets, and fullscreen overlay navigation.</p>
-            <span class="comp__tag">Menus · GSAP, SVG Morph</span>
-          </div>
-
-          <div class="comp">
-            <div class="comp__name"><i class="ri-touchpad-line" aria-hidden="true"></i> Interactive &amp; Pointer</div>
-            <p class="comp__note">Draggable masks, magnetic hover thumbnails, image trails, and ink cursor snakes.</p>
-            <span class="comp__tag">Interactive · Pointer Events, GSAP</span>
-          </div>
-
-          <div class="comp">
-            <div class="comp__name"><i class="ri-arrow-down-line" aria-hidden="true"></i> Scroll Animations</div>
-            <p class="comp__note">3D card stands, sequential clip-path panels, image flows, and pin-rotate sections.</p>
-            <span class="comp__tag">Scroll · ScrollTrigger, Lenis</span>
-          </div>
-
-          <div class="comp">
-            <div class="comp__name"><i class="ri-shader-line" aria-hidden="true"></i> Shader &amp; WebGL</div>
-            <p class="comp__note">Noisy pixel character glitch, mirror dissolve, and WebGL image transitions.</p>
-            <span class="comp__tag">Shader · Three.js, Custom Shaders</span>
-          </div>
-
-          <div class="comp">
-            <div class="comp__name"><i class="ri-file-text-line" aria-hidden="true"></i> Creative Footers</div>
-            <p class="comp__note">Sticky reveal footers, interactive photo-burst folders, and magnetic split-text footers.</p>
-            <span class="comp__tag">Footer · Lenis, GSAP</span>
-          </div>
-
-          <div class="comp">
-            <div class="comp__name"><i class="ri-text-rotate-left-line" aria-hidden="true"></i> Text &amp; Typography</div>
-            <p class="comp__note">Staggered character rolls, glyph scramblers, light sweeps, and 3D wave motion.</p>
-            <span class="comp__tag">Text · CSS Only &amp; Vanilla JS</span>
-          </div>
-        </div>
-      </section>
-
-      <hr>
-
-      <!-- ====================================================
-           SECTION: PREVIEW COMPONENTS
-           ==================================================== -->
-      <section id="preview-components">
-        <h2>Live Preview &amp; Testing</h2>
-        <p>
-          Before copying code, test components interactively inside the built-in preview sandbox:
+          Clear instructions help the AI understand the intended design and implementation changes.
         </p>
 
+        <h3>A Good Prompt Should Include</h3>
         <ul class="list">
-          <li><strong>Hover &amp; Magnetic Tracking:</strong> Move your pointer over cards, thumbnails, or buttons to observe physics and cursor velocity.</li>
-          <li><strong>Scroll Simulation:</strong> Scroll vertically within the preview container to verify ScrollTrigger pinning and scrubbed animations.</li>
-          <li><strong>Pointer &amp; Drag:</strong> Click and drag draggable mask windows or interactive nodes to inspect gesture response.</li>
-          <li><strong>Responsive Scaling:</strong> Resize your browser viewport to verify that fluid typography and flexbox/grid containers adapt cleanly.</li>
+          <li>What needs to change?</li>
+          <li>Which element should be modified?</li>
+          <li>What visual result is expected?</li>
+          <li>Should existing animations remain unchanged?</li>
+          <li>Are there any responsive requirements?</li>
+        </ul>
+
+        <div class="callout callout--note">
+          <i class="ri-chat-1-line" aria-hidden="true"></i>
+          <div>
+            <strong>Example Prompt:</strong> "Change the hero background to pure black, increase the heading size, maintain the existing scroll animation, and ensure the layout works on mobile devices."
+          </div>
+        </div>
+
+        <h3>Prompt Writing Tips</h3>
+        <ul class="list">
+          <li>Be specific about the element.</li>
+          <li>Describe the expected visual result.</li>
+          <li>Mention behavior that must remain unchanged.</li>
+          <li>Include mobile and tablet requirements.</li>
+          <li>Avoid combining unrelated changes in one prompt.</li>
         </ul>
       </section>
 
+      <hr>
+
       <!-- ====================================================
-           SECTION: COPY COMPONENT CODE
+           SECTION 07 — CODE EDITOR & CONTROLS
            ==================================================== -->
-      <section id="copy-component-code">
-        <h2>Code Options &amp; Export</h2>
+      <section id="code-editor-controls">
+        <h2>Code Editor &amp; Controls</h2>
         <p>
-          Each component provides flexible export options tailored to your project workflow:
+          Inspect and manage component source code through the available code editor.
         </p>
 
-        <div class="steps cols-3">
-          <div class="step">
-            <span class="step__num">Standalone</span>
-            <h3 class="step__title">Copy Full Component</h3>
-            <p class="step__desc">Copies a self-contained HTML file including required CDNs, CSS, and JS ready to paste and open.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">Granular</span>
-            <h3 class="step__title">Copy HTML / CSS / JS</h3>
-            <p class="step__desc">Copies individual code tabs to paste into existing CSS sheets, markup templates, or script modules.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">Download</span>
-            <h3 class="step__title">Export HTML File</h3>
-            <p class="step__desc">Downloads a standalone <code>.html</code> file directly to your disk for local offline testing.</p>
+        <h3>HTML</h3>
+        <p>
+          Defines the component structure and content.
+        </p>
+
+        <h3>CSS</h3>
+        <p>
+          Controls layout, typography, spacing, colors, and visual styling.
+        </p>
+
+        <h3>JavaScript</h3>
+        <p>
+          Controls interactions, animations, and component behavior.
+        </p>
+
+        <h3>Editor Workflow</h3>
+        <ol class="list">
+          <li>Open View Code.</li>
+          <li>Inspect the available source code.</li>
+          <li>Select the required code section.</li>
+          <li>Copy the implementation.</li>
+          <li>Integrate it into your project.</li>
+        </ol>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 08 — COMPONENT LIBRARY
+           ==================================================== -->
+      <section id="component-library">
+        <h2>Component Library</h2>
+        <p>
+          Explore a collection of interactive components organized into categories.
+        </p>
+
+        <p>
+          The component gallery allows developers to discover available UI effects and inspect their implementation.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="index.html"><i class="ri-compass-3-line" aria-hidden="true"></i> Browse Components</a>
+        </div>
+
+        <p>
+          Available actions:
+        </p>
+        <ul class="list">
+          <li>Browse components.</li>
+          <li>Filter by category.</li>
+          <li>Search components.</li>
+          <li>Preview animations.</li>
+          <li>View source code.</li>
+          <li>Open components in a separate window where supported.</li>
+        </ul>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 09 — CATEGORIES
+           ==================================================== -->
+      <section id="categories">
+        <h2>Component Categories</h2>
+        <p>
+          Components are organized into categories to make browsing and discovery easier.
+        </p>
+
+        <div class="comp-grid">
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-layout-2-line" aria-hidden="true"></i> Hero Section</div>
+            <p class="comp__note">Scroll-driven hero portal with splitting panels and a shifting wordmark.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-layout-4-line" aria-hidden="true"></i> Web</div>
+            <p class="comp__note">Cards split apart and flip on scroll.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-menu-line" aria-hidden="true"></i> Menus</div>
+            <p class="comp__note">Grid blocks ripple to reveal navigation.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-touchpad-line" aria-hidden="true"></i> Interactive</div>
+            <p class="comp__note">Draggable masks, magnetic hover thumbnails, image trails, and ink cursor snakes.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-arrow-down-line" aria-hidden="true"></i> Scroll</div>
+            <p class="comp__note">3D card stands, sequential clip-path panels, and pin-rotate sections.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-shader-line" aria-hidden="true"></i> Shader</div>
+            <p class="comp__note">Noisy pixel character glitch, mirror dissolve, and WebGL image transitions.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-layout-bottom-line" aria-hidden="true"></i> Footer</div>
+            <p class="comp__note">Sticky reveal footers, interactive photo-burst folders, and magnetic split-text footers.</p>
+          </a>
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-text-rotate-left-line" aria-hidden="true"></i> Text</div>
+            <p class="comp__note">Staggered character rolls, glyph scramblers, light sweeps, and 3D wave motion.</p>
+          </a>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 10 — LIVE PREVIEW
+           ==================================================== -->
+      <section id="live-preview">
+        <h2>Live Preview</h2>
+        <p>
+          Preview components in an interactive environment before integrating them into your project.
+        </p>
+        <p>
+          The live preview environment allows developers to inspect component appearance, animation behavior, and interactions.
+        </p>
+
+        <h3>What Can Be Tested?</h3>
+        <ul class="list">
+          <li>Component layout.</li>
+          <li>Scroll-based animations.</li>
+          <li>Hover interactions.</li>
+          <li>Pointer-based interactions.</li>
+          <li>Responsive behavior.</li>
+        </ul>
+
+        <div class="callout callout--note">
+          <i class="ri-information-line" aria-hidden="true"></i>
+          <div>
+            Preview behavior may vary depending on browser support and the component's external dependencies.
           </div>
         </div>
       </section>
@@ -571,35 +566,78 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: ADDING TO YOUR WEBSITE
+           SECTION 11 — CODE & EXPORT
            ==================================================== -->
-      <section id="integration-guide">
-        <h2>Adding to Your Website</h2>
+      <section id="code-export">
+        <h2>Code &amp; Export</h2>
         <p>
-          Integrating a ZiiUI component into your site takes only a few lines:
+          Inspect and copy component source code for use in your own projects.
         </p>
 
-        <div class="steps cols-2">
-          <div class="step">
-            <span class="step__num">Method A</span>
-            <h3 class="step__title">Vanilla HTML &amp; Static Sites</h3>
-            <p class="step__desc">Paste the copied HTML directly into your template. Ensure the external library CDNs are placed in the <code>&lt;head&gt;</code> or before the closing <code>&lt;/body&gt;</code> tag.</p>
-          </div>
-          <div class="step">
-            <span class="step__num">Method B</span>
-            <h3 class="step__title">React, Next.js, Vue, Svelte</h3>
-            <p class="step__desc">Mount the HTML structure inside your component JSX/template, import GSAP via npm (<code>import gsap from 'gsap'</code>), and run the animation logic inside <code>useEffect</code> or <code>onMounted</code>.</p>
+        <h3>Available Code</h3>
+        <ul class="list">
+          <li>HTML</li>
+          <li>CSS</li>
+          <li>JavaScript</li>
+        </ul>
+
+        <h3>Integration Process</h3>
+        <ol class="list">
+          <li>Open the component's code.</li>
+          <li>Copy the required source.</li>
+          <li>Add it to your project.</li>
+          <li>Include the necessary dependencies.</li>
+          <li>Test the final implementation.</li>
+        </ol>
+
+        <div class="callout callout--note">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          <div>
+            ZIP export or file downloads are not available. Copy source code directly from the code viewer.
           </div>
         </div>
       </section>
 
+      <hr>
+
       <!-- ====================================================
-           SECTION: DEPENDENCIES
+           SECTION 12 — ADDING TO YOUR SITE
            ==================================================== -->
-      <section id="dependencies-guide">
-        <h3>Dependencies Guide</h3>
+      <section id="adding-to-your-site">
+        <h2>Adding ZiiUI Components to Your Site</h2>
         <p>
-          Components indicate which external libraries they utilize. Here is the dependency matrix:
+          Integrate selected components into your existing frontend application.
+        </p>
+
+        <h3>Before Integration</h3>
+        <ul class="list">
+          <li>Check the component's required dependencies.</li>
+          <li>Review its HTML structure.</li>
+          <li>Check CSS selectors and naming conflicts.</li>
+          <li>Review JavaScript initialization.</li>
+          <li>Confirm responsive behavior.</li>
+        </ul>
+
+        <h3>Integration Steps</h3>
+        <ol class="list">
+          <li>Copy the component source.</li>
+          <li>Add the HTML to the appropriate page.</li>
+          <li>Add the required CSS.</li>
+          <li>Add and initialize JavaScript.</li>
+          <li>Load any required libraries.</li>
+          <li>Test the component in your project.</li>
+        </ol>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 13 — DEPENDENCIES
+           ==================================================== -->
+      <section id="dependencies">
+        <h2>Dependencies</h2>
+        <p>
+          Some components rely on animation and rendering libraries. Dependency requirements vary by component — check the relevant component implementation before integrating.
         </p>
 
         <div class="table-wrap">
@@ -617,75 +655,40 @@
                 <td><strong>GSAP</strong></td>
                 <td>3.12.5</td>
                 <td>Core timeline animation engine</td>
-                <td><code>cdnjs.cloudflare.com/.../gsap.min.js</code></td>
+                <td><code>cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js</code></td>
               </tr>
               <tr>
-                <td><strong>ScrollTrigger</strong></td>
+                <td><strong>GSAP ScrollTrigger</strong></td>
                 <td>3.12.5</td>
                 <td>Scroll position binding &amp; pinning</td>
-                <td><code>cdnjs.cloudflare.com/.../ScrollTrigger.min.js</code></td>
+                <td><code>cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js</code></td>
               </tr>
               <tr>
                 <td><strong>Lenis</strong></td>
                 <td>1.1.14</td>
                 <td>Smooth scroll momentum physics</td>
-                <td><code>cdn.jsdelivr.net/.../lenis.min.js</code></td>
+                <td><code>cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js</code></td>
               </tr>
               <tr>
                 <td><strong>Three.js</strong></td>
                 <td>r128</td>
                 <td>WebGL renderer &amp; shader pass</td>
-                <td><code>cdnjs.cloudflare.com/.../three.min.js</code></td>
+                <td><code>cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js</code></td>
               </tr>
               <tr>
                 <td><strong>Remix Icon</strong></td>
                 <td>4.9.0</td>
                 <td>Vector UI iconography</td>
-                <td><code>cdn.jsdelivr.net/.../remixicon.css</code></td>
+                <td><code>cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css</code></td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
 
-      <hr>
-
-      <!-- ====================================================
-           SECTION: CUSTOMIZING WITHOUT AI
-           ==================================================== -->
-      <section id="customize-your-component">
-        <h2>Customizing Without AI</h2>
-        <p>
-          You have full control over the copied code. All components are written in standard, clean CSS and JavaScript:
-        </p>
-
-        <ul class="list">
-          <li><strong>Content &amp; Assets:</strong> Replace demo text headings, paragraphs, and image URLs (<code>src="..."</code>) directly in the HTML.</li>
-          <li><strong>CSS Variables:</strong> Tweak color variables such as <code>--accent</code>, <code>--bg</code>, and <code>--card-bg</code> in the CSS root.</li>
-          <li><strong>Animation Timing:</strong> Modify GSAP tween parameters (e.g. <code>duration: 1.2</code>, <code>stagger: 0.05</code>, <code>ease: "power3.out"</code>).</li>
-          <li><strong>Scroll Scrubber:</strong> Adjust <code>scrub: 1</code> in ScrollTrigger configurations for tighter or looser scroll momentum.</li>
-        </ul>
-      </section>
-
-      <!-- ====================================================
-           SECTION: CHOOSING THE RIGHT WORKFLOW
-           ==================================================== -->
-      <section id="workflow-comparison">
-        <h2>Choosing the Right Workflow</h2>
-        <p>
-          Choose the workflow that matches your design and technical requirements:
-        </p>
-
-        <div class="steps cols-2">
-          <div class="step">
-            <span class="step__num"><i class="ri-flashlight-line" aria-hidden="true"></i> Instant</span>
-            <h3 class="step__title">Ready-to-Use Components</h3>
-            <p class="step__desc">Best when you love the pre-built motion, need zero configuration, and want to copy and integrate immediately.</p>
-          </div>
-          <div class="step">
-            <span class="step__num"><i class="ri-sparkling-2-line" aria-hidden="true"></i> Assisted</span>
-            <h3 class="step__title">Edit with AI</h3>
-            <p class="step__desc">Best when you need custom brand colors, custom typography pairing, modified layouts, or experimental variants.</p>
+        <div class="callout callout--note">
+          <i class="ri-information-line" aria-hidden="true"></i>
+          <div>
+            Not every component requires every dependency. Only include the libraries that a specific component actually uses.
           </div>
         </div>
       </section>
@@ -693,49 +696,108 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: FAQ
+           SECTION 14 — CUSTOMIZING CODE
+           ==================================================== -->
+      <section id="customizing-code">
+        <h2>Customizing Code</h2>
+        <p>
+          Adapt component source code to match your project's visual identity and technical requirements.
+        </p>
+
+        <h3>Visual Customization</h3>
+        <ul class="list">
+          <li>Background colors.</li>
+          <li>Typography.</li>
+          <li>Spacing.</li>
+          <li>Layout dimensions.</li>
+          <li>Borders and radius.</li>
+        </ul>
+
+        <h3>Behavior Customization</h3>
+        <ul class="list">
+          <li>Animation duration.</li>
+          <li>Scroll triggers.</li>
+          <li>Hover interactions.</li>
+          <li>Pointer behavior.</li>
+          <li>Responsive breakpoints.</li>
+        </ul>
+
+        <div class="callout callout--note">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          <div>
+            Keep the component's original initialization and cleanup logic intact when modifying animations.
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 15 — CHOOSING WORKFLOW
+           ==================================================== -->
+      <section id="choosing-workflow">
+        <h2>Choosing the Right Workflow</h2>
+        <p>
+          Choose the workflow that matches your development needs.
+        </p>
+
+        <div class="steps cols-3">
+          <div class="step">
+            <span class="step__num">Direct Integration</span>
+            <h3 class="step__title">Direct Integration</h3>
+            <p class="step__desc">Browse the library, inspect the source code, and copy the required implementation directly into your project.</p>
+          </div>
+          <div class="step">
+            <span class="step__num">AI-Assisted Customization</span>
+            <h3 class="step__title">AI-Assisted Customization</h3>
+            <p class="step__desc">Open a component in the AI Editor and describe the changes required before integrating the final code.</p>
+          </div>
+          <div class="step">
+            <span class="step__num">Manual Customization</span>
+            <h3 class="step__title">Manual Customization</h3>
+            <p class="step__desc">Use the source code as a starting point and manually adjust its design, structure, and behavior.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 16 — FAQ
            ==================================================== -->
       <section id="faq">
         <h2>Frequently Asked Questions</h2>
+
         <div class="steps cols-2">
           <div class="step">
             <span class="step__num">Q1</span>
-            <h3 class="step__title">Is ZiiUI free for commercial use?</h3>
-            <p class="step__desc">Yes. Components and code exported from ZiiUI can be used freely in personal, client, and commercial projects.</p>
+            <h3 class="step__title">What is ZiiUI?</h3>
+            <p class="step__desc">ZiiUI is a motion-focused UI component library for exploring, previewing, customizing, and integrating interactive frontend components.</p>
           </div>
           <div class="step">
             <span class="step__num">Q2</span>
-            <h3 class="step__title">Do I need to install ZiiUI via npm?</h3>
-            <p class="step__desc">No. Copied component code is standalone HTML, CSS, and JS with external CDNs included. No npm package installation is needed.</p>
+            <h3 class="step__title">Can I use components in my own projects?</h3>
+            <p class="step__desc">Yes. You can inspect and copy component code and integrate it into your frontend project, subject to the applicable component and project requirements.</p>
           </div>
           <div class="step">
             <span class="step__num">Q3</span>
-            <h3 class="step__title">Does AI overwrite my components?</h3>
-            <p class="step__desc">No. AI generates a draft copy in browser session memory. The underlying library component is never altered, and you can reset anytime.</p>
+            <h3 class="step__title">Does every component require GSAP?</h3>
+            <p class="step__desc">No. Dependencies vary by component. Check the relevant component implementation.</p>
           </div>
           <div class="step">
             <span class="step__num">Q4</span>
-            <h3 class="step__title">Can I adapt components to React or Vue?</h3>
-            <p class="step__desc">Yes. The HTML, CSS, and JavaScript can be placed directly inside React functional components or Vue single-file components.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ====================================================
-           SECTION: TROUBLESHOOTING
-           ==================================================== -->
-      <section id="troubleshooting">
-        <h2>Troubleshooting</h2>
-        <div class="steps cols-2">
-          <div class="step">
-            <span class="step__num"><i class="ri-error-warning-line" aria-hidden="true"></i> Issue</span>
-            <h3 class="step__title">Animation is not triggering</h3>
-            <p class="step__desc">Check browser console for CDN loading errors. For scroll effects, ensure the page has sufficient scroll height and call <code>ScrollTrigger.refresh()</code> if content loads dynamically.</p>
+            <h3 class="step__title">Can I customize components?</h3>
+            <p class="step__desc">Yes. You can inspect and modify component source code. AI-assisted customization is also available through the AI Editor.</p>
           </div>
           <div class="step">
-            <span class="step__num"><i class="ri-image-line" aria-hidden="true"></i> Issue</span>
-            <h3 class="step__title">Images or icons not rendering</h3>
-            <p class="step__desc">Verify that the Remix Icon stylesheet link is included in your document <code>&lt;head&gt;</code> and check image URL network status in dev tools.</p>
+            <span class="step__num">Q5</span>
+            <h3 class="step__title">Can I preview components before using them?</h3>
+            <p class="step__desc">Yes. Use the Preview action available in the component gallery.</p>
+          </div>
+          <div class="step">
+            <span class="step__num">Q6</span>
+            <h3 class="step__title">Does ZiiUI support responsive layouts?</h3>
+            <p class="step__desc">Components should be checked individually for their responsive behavior. Review the preview and source code before integration.</p>
           </div>
         </div>
       </section>
@@ -743,171 +805,179 @@
       <hr>
 
       <!-- ====================================================
-           SECTION: COMPONENT CATALOG REFERENCE
+           SECTION 17 — TROUBLESHOOTING
            ==================================================== -->
-      <section id="component-reference">
-        <h2>Component Reference</h2>
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
         <p>
-          Complete catalog index of all animated components in ZiiUI:
+          Common issues and practical checks when working with components.
+        </p>
+
+        <div class="steps cols-2">
+          <div class="step">
+            <span class="step__num"><i class="ri-error-warning-line" aria-hidden="true"></i> Issue 1</span>
+            <h3 class="step__title">Component animation is not working.</h3>
+            <p class="step__desc">Check whether the required JavaScript and animation dependencies are loaded. Verify initialization and browser console errors.</p>
+          </div>
+          <div class="step">
+            <span class="step__num"><i class="ri-image-line" aria-hidden="true"></i> Issue 2</span>
+            <h3 class="step__title">Component layout looks different.</h3>
+            <p class="step__desc">Check CSS conflicts, parent container styles, viewport dimensions, and inherited styles.</p>
+          </div>
+          <div class="step">
+            <span class="step__num"><i class="ri-arrow-down-line" aria-hidden="true"></i> Issue 3</span>
+            <h3 class="step__title">Scroll animation is not triggering.</h3>
+            <p class="step__desc">Check ScrollTrigger configuration, initialization timing, and scroll container behavior where applicable.</p>
+          </div>
+          <div class="step">
+            <span class="step__num"><i class="ri-eye-off-line" aria-hidden="true"></i> Issue 4</span>
+            <h3 class="step__title">Preview does not load.</h3>
+            <p class="step__desc">Check browser console errors, network requests, and whether the component's required assets are available.</p>
+          </div>
+          <div class="step">
+            <span class="step__num"><i class="ri-shader-line" aria-hidden="true"></i> Issue 5</span>
+            <h3 class="step__title">Three.js effect is not rendering.</h3>
+            <p class="step__desc">Check WebGL support, Three.js initialization, and shader-related console errors.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ====================================================
+           SECTION 18 — COMPONENT CATALOG
+           ==================================================== -->
+      <section id="component-catalog">
+        <h2>Component Catalog</h2>
+        <p>
+          Browse the available components and explore their individual implementations. This catalog uses the actual component registry as its single source of truth.
         </p>
 
         <div class="comp-grid">
           <!-- Web -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-layout-2-line" aria-hidden="true"></i> Split Scroll</div>
-            <p class="comp__note">Hero cards split apart and flip as you scroll down.</p>
-            <span class="comp__tag">Web · GSAP, ScrollTrigger, Lenis</span>
+            <p class="comp__note">Cards split apart and flip on scroll.</p>
+          </a>
+
+          <!-- Hero Section -->
+          <a class="comp" href="index.html">
+            <div class="comp__name"><i class="ri-layout-4-line" aria-hidden="true"></i> Divide Hero</div>
+            <p class="comp__note">Scroll-driven hero portal with splitting panels.</p>
           </a>
 
           <!-- Menus -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-menu-line" aria-hidden="true"></i> Block Reveal Animation</div>
-            <p class="comp__note">A grid of squares ripples open to reveal navigation.</p>
-            <span class="comp__tag">Menus · GSAP</span>
+            <p class="comp__note">Grid blocks ripple to reveal navigation.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-arrow-left-s-line" aria-hidden="true"></i> Reveal Menu</div>
-            <p class="comp__note">Fullscreen menu revealed by a morphing curved SVG shape.</p>
-            <span class="comp__tag">Menus · GSAP</span>
+            <p class="comp__note">Morphing curved SVG reveal fullscreen menu.</p>
           </a>
 
           <!-- Interactive -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-drag-move-line" aria-hidden="true"></i> Draggable Mask</div>
-            <p class="comp__note">Drag mask windows over video canvas to reveal clipped areas.</p>
-            <span class="comp__tag">Interactive · Pointer Events</span>
+            <p class="comp__note">Drag canvas windows over a video to reveal clipped areas.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-cursor-line" aria-hidden="true"></i> Micro Hover</div>
-            <p class="comp__note">Hover over text triggers burst of scattered floating photos.</p>
-            <span class="comp__tag">Interactive · GSAP</span>
+            <p class="comp__note">Photo burst on keyword hover.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-image-line" aria-hidden="true"></i> Hover Section</div>
-            <p class="comp__note">Floating thumbnail follows pointer with magnetic inertia.</p>
-            <span class="comp__tag">Interactive · GSAP</span>
+            <p class="comp__note">Project list with floating thumbnail.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-git-commit-line" aria-hidden="true"></i> Snake Hover</div>
-            <p class="comp__note">An SVG ink snake draws dynamically across cards on hover.</p>
-            <span class="comp__tag">Interactive · GSAP</span>
+            <p class="comp__note">Dynamic SVG ink snake trail on tile hover.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-image-add-line" aria-hidden="true"></i> Image Trail</div>
-            <p class="comp__note">High-velocity image trail bursts behind moving pointer.</p>
-            <span class="comp__tag">Interactive · GSAP</span>
+            <p class="comp__note">High-velocity image trail behind moving pointer.</p>
           </a>
 
           <!-- Scroll -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-list-check-line" aria-hidden="true"></i> List Reveal</div>
-            <p class="comp__note">Scrollable list dynamically swaps background image preview.</p>
-            <span class="comp__tag">Scroll · GSAP, ScrollTrigger, Lenis</span>
+            <p class="comp__note">Pinned list with image preview.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-stack-line" aria-hidden="true"></i> Scroll Stand</div>
             <p class="comp__note">3D cards rise and stack into perspective on scroll.</p>
-            <span class="comp__tag">Scroll · GSAP, ScrollTrigger, Lenis</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-film-line" aria-hidden="true"></i> Scrolling Mask</div>
             <p class="comp__note">Bold display text expands to reveal background video.</p>
-            <span class="comp__tag">Scroll · GSAP, ScrollTrigger</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-refresh-line" aria-hidden="true"></i> Pin Rotate Sections</div>
             <p class="comp__note">Sections pin and rotate into view sequentially on scroll.</p>
-            <span class="comp__tag">Scroll · GSAP, ScrollTrigger, Lenis</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-gallery-line" aria-hidden="true"></i> Images Flow</div>
             <p class="comp__note">Floating photo tiles converge in 3D parallax arrangement.</p>
-            <span class="comp__tag">Scroll · GSAP, ScrollTrigger, Lenis</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-scissors-cut-line" aria-hidden="true"></i> Clip Path Reveal</div>
             <p class="comp__note">Fullscreen panels wipe open with coordinated progress bar.</p>
-            <span class="comp__tag">Scroll · GSAP, ScrollTrigger, Lenis</span>
           </a>
 
           <!-- Shader -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-pixel-line" aria-hidden="true"></i> Noisy Pixel</div>
             <p class="comp__note">WebGL shader dissolves images into character glitch on scroll.</p>
-            <span class="comp__tag">Shader · Three.js, GSAP</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-contrast-drop-line" aria-hidden="true"></i> Mirror Effect</div>
             <p class="comp__note">One visual dissolves into another with edge refraction highlights.</p>
-            <span class="comp__tag">Shader · Three.js</span>
           </a>
 
           <!-- Footer -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-layout-bottom-line" aria-hidden="true"></i> Sticky Footer</div>
             <p class="comp__note">Fixed dark footer gracefully uncurtains as body content scrolls up.</p>
-            <span class="comp__tag">Footer · Lenis</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-text-spacing" aria-hidden="true"></i> Editorial Footer</div>
             <p class="comp__note">Split typography headline with magnetic interactive links.</p>
-            <span class="comp__tag">Footer · GSAP, ScrollTrigger</span>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-folder-line" aria-hidden="true"></i> Folder Footer</div>
             <p class="comp__note">Tabbed folder containers burst into photo cards on hover.</p>
-            <span class="comp__tag">Footer · GSAP</span>
           </a>
 
           <!-- Text -->
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-text" aria-hidden="true"></i> Text Effect</div>
-            <p class="comp__note">Split text into characters, words, or lines with staggered reveals.</p>
-            <span class="comp__tag">Text · CSS Keyframes</span>
+            <p class="comp__note">Split text by char, word, or line.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-sparkling-fill" aria-hidden="true"></i> Custom Variants</div>
-            <p class="comp__note">Randomized character spring rotation and chromatic hue shifts.</p>
-            <span class="comp__tag">Text · CSS Only</span>
+            <p class="comp__note">Random spring, rotation, colour.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-scroll-to-bottom-line" aria-hidden="true"></i> Text Roll</div>
-            <p class="comp__note">Letters roll up into place with sequential mechanical rhythm.</p>
-            <span class="comp__tag">Text · CSS Only</span>
+            <p class="comp__note">Letters roll up in sequence.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-shuffle-line" aria-hidden="true"></i> Text Scramble</div>
-            <p class="comp__note">Random matrix glyphs resolve into final typography string.</p>
-            <span class="comp__tag">Text · Vanilla JS</span>
+            <p class="comp__note">Random glyphs resolve to text.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-shining-line" aria-hidden="true"></i> Text Shimmer</div>
-            <p class="comp__note">Subtle light sweep reflections move continuously across text.</p>
-            <span class="comp__tag">Text · Pure CSS</span>
+            <p class="comp__note">Light sweep across text.</p>
           </a>
           <a class="comp" href="index.html">
             <div class="comp__name"><i class="ri-wave-sine-line" aria-hidden="true"></i> Shimmer Wave</div>
-            <p class="comp__note">Sinusoidal 3D wave ripples through each letter in sequence.</p>
-            <span class="comp__tag">Text · CSS 3D Transforms</span>
+            <p class="comp__note">3D wave through each letter.</p>
           </a>
         </div>
-      </section>
 
-      <!-- ====================================================
-           SECTION: DEVELOPER REFERENCE
-           ==================================================== -->
-      <section id="developer-reference">
-        <h2>Developer Reference</h2>
-        <p>
-          Architecture overview for contributors and power users:
-        </p>
-
-        <ul class="list">
-          <li><strong>Component Registry:</strong> Located at <code>src/effects/registry.js</code> with template builders at <code>src/effects/builders.js</code>.</li>
-          <li><strong>AI Engine &amp; Storage:</strong> Client request management in <code>src/ai/client.js</code> and resilient session storage deduplication in <code>src/ai/state.js</code>.</li>
-          <li><strong>Performance:</strong> All transforms utilize hardware-accelerated 3D transforms (<code>translate3d</code>, <code>will-change</code>) with RAF-throttled scroll listeners.</li>
-          <li><strong>Accessibility:</strong> Semantic landmarks, ARIA attributes (<code>aria-expanded</code>, <code>aria-label</code>, <code>role="log"</code>), and keyboard navigation support.</li>
-        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="index.html"><i class="ri-compass-3-line" aria-hidden="true"></i> Explore Full Library</a>
+        </div>
       </section>
 
       <hr>
@@ -924,28 +994,27 @@
          -------------------------------------------------------- -->
     <aside class="toc" aria-label="On this page">
       <div class="toc__header">
-        <span class="toc__label"><i class="ri-list-check-2" aria-hidden="true"></i> On this page</span>
+        <span class="toc__label"><i class="ri-list-check-2-line" aria-hidden="true"></i> On this page</span>
       </div>
       <ul class="toc__list">
-        <li><a class="toc__link" href="#hero">Overview</a></li>
+        <li><a class="toc__link" href="#overview">Overview</a></li>
         <li><a class="toc__link" href="#what-is-ziiui">What is ZiiUI?</a></li>
         <li><a class="toc__link" href="#how-ziiui-works">How ZiiUI Works</a></li>
-        <li><a class="toc__link" href="#getting-started">Quick Start</a></li>
-        <li><a class="toc__link" href="#ai-editing-guide">Edit with AI</a></li>
+        <li><a class="toc__link" href="#quick-start">Quick Start</a></li>
+        <li><a class="toc__link" href="#edit-with-ai">Edit with AI</a></li>
         <li><a class="toc__link" href="#writing-prompts">Writing Prompts</a></li>
-        <li><a class="toc__link" href="#using-the-code-editor">Code Editor &amp; Controls</a></li>
-        <li><a class="toc__link" href="#explore-components">Component Library</a></li>
-        <li><a class="toc__link" href="#component-categories">Categories</a></li>
-        <li><a class="toc__link" href="#preview-components">Live Preview</a></li>
-        <li><a class="toc__link" href="#copy-component-code">Code &amp; Export</a></li>
-        <li><a class="toc__link" href="#integration-guide">Adding to Your Site</a></li>
-        <li><a class="toc__link" href="#dependencies-guide">Dependencies</a></li>
-        <li><a class="toc__link" href="#customize-your-component">Customizing Code</a></li>
-        <li><a class="toc__link" href="#workflow-comparison">Choosing Workflow</a></li>
+        <li><a class="toc__link" href="#code-editor-controls">Code Editor &amp; Controls</a></li>
+        <li><a class="toc__link" href="#component-library">Component Library</a></li>
+        <li><a class="toc__link" href="#categories">Categories</a></li>
+        <li><a class="toc__link" href="#live-preview">Live Preview</a></li>
+        <li><a class="toc__link" href="#code-export">Code &amp; Export</a></li>
+        <li><a class="toc__link" href="#adding-to-your-site">Adding to Your Site</a></li>
+        <li><a class="toc__link" href="#dependencies">Dependencies</a></li>
+        <li><a class="toc__link" href="#customizing-code">Customizing Code</a></li>
+        <li><a class="toc__link" href="#choosing-workflow">Choosing Workflow</a></li>
         <li><a class="toc__link" href="#faq">FAQ</a></li>
         <li><a class="toc__link" href="#troubleshooting">Troubleshooting</a></li>
-        <li><a class="toc__link" href="#component-reference">Component Catalog</a></li>
-        <li><a class="toc__link" href="#developer-reference">Developer Reference</a></li>
+        <li><a class="toc__link" href="#component-catalog">Component Catalog</a></li>
       </ul>
       <div class="toc__footer">
         <a href="#top" class="toc__action" id="tocBackToTop"><i class="ri-arrow-up-line" aria-hidden="true"></i> Back to top</a>
