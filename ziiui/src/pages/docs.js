@@ -65,7 +65,23 @@ document.querySelectorAll('[data-toggle]').forEach(function (btn) {
   });
 });
 
-/* Helper escape */
+/* ---------- FAQ accordion ---------- */
+document.querySelectorAll('.faq-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+    const panelId = btn.getAttribute('aria-controls');
+    const panel = document.getElementById(panelId);
+    const item = btn.closest('.faq-item');
+    const chevron = btn.querySelector('.chevron');
+
+    btn.setAttribute('aria-expanded', String(!isOpen));
+    if (panel) { panel.style.display = isOpen ? 'none' : 'block'; }
+    if (item) { item.classList.toggle('is-open', !isOpen); }
+    if (chevron) { chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)'; }
+  });
+});
+
+/* ---------- Helper escape ---------- */
 function escText(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -207,6 +223,42 @@ document.querySelectorAll('[data-copy]').forEach(function (btn) {
         history.replaceState(null, '', `#${id}`);
       }
       closeDrawer();
+    }
+  });
+})();
+
+/* ---------- Topbar search (mirrors sidebar search input) ---------- */
+(function () {
+  const topbarSearch = document.getElementById('topbarDocsSearch');
+  const sidebarSearch = document.getElementById('docsSearch');
+  if (!topbarSearch || !sidebarSearch) { return; }
+
+  function syncTopbarToSidebar() {
+    sidebarSearch.value = topbarSearch.value;
+    sidebarSearch.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  topbarSearch.addEventListener('input', syncTopbarToSidebar);
+
+  topbarSearch.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const q = topbarSearch.value.trim().toLowerCase();
+      if (!q) { return; }
+      const match = Array.from(document.querySelectorAll('.sidebar__link')).find(function (link) {
+        const li = link.closest('li');
+        const visible = li ? li.style.display !== 'none' : true;
+        return visible && link.textContent.toLowerCase().indexOf(q) !== -1;
+      });
+      if (!match) { return; }
+      const id = match.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top, behavior: scrollBehavior() });
+        history.replaceState(null, '', `#${id}`);
+        closeDrawer();
+      }
     }
   });
 })();
