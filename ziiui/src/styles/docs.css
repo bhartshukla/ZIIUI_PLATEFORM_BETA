@@ -35,7 +35,6 @@
 
   --header-h: 60px;
   --sidebar-w: 300px;
-  --toc-w: 260px;
   --maxw: 1440px;
   --radius-sm: 6px;
   --radius: 8px;
@@ -1207,9 +1206,6 @@ tr:last-child td {
   .shell {
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   }
-  .toc {
-    display: none !important;
-  }
   .main {
     padding: 2.25rem 2rem 5rem;
   }
@@ -1221,9 +1217,6 @@ tr:last-child td {
   }
   .shell {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .toc {
-    display: none !important;
   }
   .topnav {
     display: none !important;

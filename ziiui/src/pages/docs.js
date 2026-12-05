@@ -87,28 +87,9 @@ function escText(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/* ---------- Right TOC: Enhance or generate from actual H2 headings ---------- */
-(function () {
-  const tocList = document.querySelector('.toc__list');
-  const main = document.getElementById('main');
-  if (!tocList || !main) { return; }
-
-  // If tocList is empty, dynamically populate from major sections/headings
-  if (tocList.children.length === 0) {
-    const headings = Array.from(main.querySelectorAll('h2[id]'));
-    if (headings.length) {
-      let html = '';
-      headings.forEach(function (h) {
-        html += `<li><a class="toc__link" href="#${h.id}">${escText(h.textContent)}</a></li>`;
-      });
-      tocList.innerHTML = html;
-    }
-  }
-})();
-
 /* ---------- Active link highlighting (scroll spy) ---------- */
 (function () {
-  const links = Array.from(document.querySelectorAll('.sidebar__link, .toc__link, .toc__list a'));
+  const links = Array.from(document.querySelectorAll('.sidebar__link'));
   const targets = links
     .map(function (link) {
       const href = link.getAttribute('href') || '';
@@ -329,15 +310,6 @@ if (backToTop) {
   });
   backToTop.addEventListener('click', function () {
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
-  });
-}
-
-const tocBackToTop = document.getElementById('tocBackToTop');
-if (tocBackToTop) {
-  tocBackToTop.addEventListener('click', function (e) {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
-    history.replaceState(null, '', '#top');
   });
 }
 
