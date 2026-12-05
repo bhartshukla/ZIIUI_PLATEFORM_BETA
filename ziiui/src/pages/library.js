@@ -2,7 +2,7 @@
 import { $, guard, report, installGlobalErrorHandlers } from '../lib/dom.js';
 import { installPreviewMessageHandler } from '../lib/preview.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
-import { EFFECTS, CATEGORIES, BY_ID } from '../effects/registry.js';
+import { EFFECTS, BY_ID } from '../effects/registry.js';
 import { loadAIState, loadAISettings } from '../ai/state.js';
 import { buildNav, applySearch, openSidebar, closeSidebar } from './library/nav.js';
 import {
