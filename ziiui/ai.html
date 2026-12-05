@@ -260,24 +260,42 @@
   <a class="skip" href="#main">Skip to main content</a>
 
   <div class="ai-page" id="main">
-    <header class="ai-page-head">
-      <a class="logo ziiui-logo-wrap" href="index.html" aria-label="ziiui home">
-        <img class="logo-mark ziiui-logo-img" src="/ziiui-logo.jpg" alt="ziiui" width="895" height="348" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
-        <span class="beta-badge" title="This platform is in beta">beta</span>
-      </a>
-      <h1>
-        <span class="ai-badge-icon" aria-hidden="true" style="width:30px;height:30px;border-radius:8px;display:inline-flex;">
-          <svg class="ai-sparkle-svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
-            <path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z" fill="#2196FF"/>
-            <path d="M19 2C19 3.7 17.7 5 16 5C17.7 5 19 6.3 19 8C19 6.3 20.3 5 22 5C20.3 5 19 3.7 19 2Z" fill="#FFFFFF" opacity="0.9"/>
-          </svg>
-        </span>
-        ziiui AI Editor
-      </h1>
-      <span class="meta" id="aiHeadSub">Loading…</span>
-      <label class="sr" for="aiComponentSelect">Component</label>
-      <select class="ai-picker" id="aiComponentSelect" hidden></select>
-      <a class="ai-btn ghost" href="index.html"><i class="ri-arrow-left-line"></i> Back to library</a>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="logo ziiui-logo-wrap" href="index.html" aria-label="ziiui home">
+          <img class="logo-mark ziiui-logo-img" src="/ziiui-logo.jpg" alt="ziiui" width="895" height="348" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
+          <span class="beta-badge" title="This platform is in beta">BETA</span>
+        </a>
+        <nav class="topnav" aria-label="Primary">
+          <a href="index.html"><i class="ri-grid-2-line" aria-hidden="true"></i><span class="nav-label">Components</span></a>
+          <a href="ai.html" class="active" aria-current="page"><i class="ri-sparkling-2-line" aria-hidden="true"></i><span class="nav-label">AI Editor</span></a>
+          <a href="docs.html" target="_blank"><i class="ri-book-open-line" aria-hidden="true"></i><span class="nav-label">Docs</span></a>
+        </nav>
+        <div class="search-navbar-slot" id="searchNavbarSlot"></div>
+        <div class="search" id="componentSearch" role="search">
+          <i class="ri-search-line" aria-hidden="true"></i>
+          <input type="search" id="searchInput" placeholder="Search components…" aria-label="Search components"
+            autocomplete="off" spellcheck="false">
+          <button class="search-clear-btn" id="searchClearBtn" type="button" aria-label="Clear search" hidden>
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+          <kbd id="searchKbd">Ctrl K</kbd>
+        </div>
+        <div id="searchAutocomplete" role="listbox" aria-label="Component search results" hidden>
+          <div id="searchAutocompleteResults"></div>
+          <div id="searchAutocompleteEmpty" hidden>No matching components found</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" type="button" id="themeToggle" aria-label="Toggle color theme"
+            title="Toggle color theme">
+            <i class="ri-moon-line" id="themeIcon" aria-hidden="true"></i>
+          </button>
+          <a class="icon-btn" href="https://github.com/bhartshukla/ZIIUI_PLATEFORM_BETA" target="_blank" rel="noopener noreferrer"
+            aria-label="GitHub repository">
+            <i class="ri-github-fill" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
     </header>
 
     <div class="ai-lock-banner" id="aiLockBanner" hidden role="status" aria-live="polite">

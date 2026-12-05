@@ -1,6 +1,7 @@
 /* Entry point for docs.html — collapsible sidebar, mobile drawer, theme toggle, scroll-spy, auto TOC, search, prev/next. */
 import { copyText } from '../lib/clipboard.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
+import { EFFECTS } from '../effects/registry.js';
 
 /* ---------- Reduced motion ---------- */
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

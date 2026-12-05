@@ -2,7 +2,7 @@
 import { $, guard, report, installGlobalErrorHandlers } from '../lib/dom.js';
 import { installPreviewMessageHandler } from '../lib/preview.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
-import { BY_ID } from '../effects/registry.js';
+import { EFFECTS, CATEGORIES, BY_ID } from '../effects/registry.js';
 import { loadAIState, loadAISettings } from '../ai/state.js';
 import { buildNav, applySearch, openSidebar, closeSidebar } from './library/nav.js';
 import {
@@ -77,6 +77,9 @@ function wire() {
   if (search) {
     search.addEventListener('input', guard(applySearch, 'search'));
     search.addEventListener('keydown', (e) => {
+      // When autocomplete is open, let the autocomplete handler manage keys
+      if (autocomplete && autocomplete.classList.contains('open')) {return;}
+
       if (e.key === 'Escape') {
         e.preventDefault();
         search.value = '';
@@ -120,6 +123,167 @@ function wire() {
       }
     });
   }
+
+  /* ================================================================
+     COMPONENT SEARCH AUTOCOMPLETE
+     ================================================================ */
+  const autocomplete = $('searchAutocomplete');
+  const autocompleteResults = $('searchAutocompleteResults');
+  const autocompleteEmpty = $('searchAutocompleteEmpty');
+  let autocompleteItems = [];
+  let autocompleteHighlighted = -1;
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function getCategoryIcon(cat) {
+    const iconMap = {
+      All: 'ri-apps-2-line',
+      Web: 'ri-layout-4-line',
+      'Hero Section': 'ri-layout-2-line',
+      Menus: 'ri-menu-line',
+      Interactive: 'ri-cursor-line',
+      Footer: 'ri-layout-bottom-line',
+      Text: 'ri-font-size-2',
+      Scroll: 'ri-scroll-to-bottom-line',
+      Shader: 'ri-contrast-2-line'
+    };
+    return iconMap[cat] || 'ri-file-line';
+  }
+
+  function renderAutocomplete(query) {
+    if (!autocomplete || !autocompleteResults || !autocompleteEmpty) {return;}
+
+    const q = query.trim().toLowerCase();
+    let results = [];
+
+    if (q) {
+      const terms = q.split(/\s+/).filter(Boolean);
+      results = EFFECTS.filter((effect) => {
+        const searchable = [
+          effect.name,
+          effect.id,
+          effect.note,
+          effect.cat,
+          ...(effect.categories || [])
+        ].filter(Boolean).join(' ').toLowerCase();
+        return terms.every((term) => searchable.includes(term));
+      }).slice(0, 10);
+    }
+
+    autocompleteItems = results;
+    autocompleteHighlighted = -1;
+
+    if (results.length === 0) {
+      autocompleteResults.innerHTML = '';
+      autocompleteEmpty.hidden = q ? false : true;
+      autocomplete.classList.remove('open');
+      autocomplete.hidden = !q;
+      return;
+    }
+
+    autocompleteEmpty.hidden = true;
+    autocompleteResults.innerHTML = results.map((effect, idx) => {
+      const highlighted = idx === autocompleteHighlighted ? 'is-highlighted' : '';
+      const icon = getCategoryIcon(effect.cat);
+      return `
+        <div class="search-autocomplete__item ${highlighted}" data-idx="${idx}" role="option" aria-selected="${idx === autocompleteHighlighted}">
+          <i class="${icon}" aria-hidden="true"></i>
+          <div class="search-autocomplete__item-content">
+            <div class="search-autocomplete__item-name">${escapeHtml(effect.name)}</div>
+            <div class="search-autocomplete__item-category">${escapeHtml(effect.cat)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    autocomplete.classList.add('open');
+    autocomplete.hidden = false;
+  }
+
+  function selectAutocompleteItem(idx) {
+    if (idx < 0 || idx >= autocompleteItems.length) {return;}
+    const effect = autocompleteItems[idx];
+    closeAutocomplete();
+    selectEffect(effect, true, { updateURL: true });
+    showDiscovery('All', { updateURL: true });
+  }
+
+  function closeAutocomplete() {
+    if (autocomplete) {autocomplete.classList.remove('open'); autocomplete.hidden = true;}
+    autocompleteHighlighted = -1;
+  }
+
+  function positionAutocomplete() {
+    if (!autocomplete || !search) {return;}
+    const rect = search.getBoundingClientRect();
+    autocomplete.style.left = `${rect.left}px`;
+    autocomplete.style.width = `${rect.width}px`;
+    autocomplete.style.top = `${window.scrollY + rect.bottom + 6}px`;
+  }
+
+  if (search && autocomplete) {
+    search.addEventListener('focus', () => {
+      positionAutocomplete();
+      renderAutocomplete(search.value);
+    });
+
+    search.addEventListener('input', () => {
+      renderAutocomplete(search.value);
+    });
+
+    search.addEventListener('blur', () => {
+      setTimeout(closeAutocomplete, 150);
+    });
+
+    search.addEventListener('keydown', (e) => {
+      if (!autocomplete.classList.contains('open')) {return;}
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        autocompleteHighlighted = Math.min(autocompleteHighlighted + 1, autocompleteItems.length - 1);
+        renderAutocomplete(search.value);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        autocompleteHighlighted = Math.max(autocompleteHighlighted - 1, -1);
+        renderAutocomplete(search.value);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (autocompleteHighlighted >= 0) {
+          selectAutocompleteItem(autocompleteHighlighted);
+        }
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAutocomplete();
+      }
+    });
+
+    // Click on autocomplete item
+    autocomplete.addEventListener('click', (e) => {
+      const item = e.target.closest('.search-autocomplete__item');
+      if (!item) {return;}
+      const idx = parseInt(item.dataset.idx, 10);
+      selectAutocompleteItem(idx);
+    });
+  }
+
+  // Close autocomplete on outside click
+  document.addEventListener('click', (e) => {
+    if (autocomplete && !autocomplete.classList.contains('open')) {return;}
+    if (search && !search.contains(e.target) && autocomplete && !autocomplete.contains(e.target)) {
+      closeAutocomplete();
+    }
+  });
+
+  // Reposition on scroll
+  window.addEventListener('scroll', () => {
+    if (autocomplete && autocomplete.classList.contains('open')) {
+      positionAutocomplete();
+    }
+  }, { passive: true });
 
   // Featured filter dropdown
   const featuredTrigger = $('featuredTrigger');

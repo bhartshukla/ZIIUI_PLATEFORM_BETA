@@ -88,13 +88,13 @@
     <div class="topbar-inner">
       <a class="logo" href="index.html" aria-label="ZiiUI home">
         <img class="logo-mark" src="/ziiui-logo.jpg" alt="ZiiUI" width="895" height="348" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
-        <span class="beta-badge" title="This platform is in beta">beta</span>
+        <span class="beta-badge" title="This platform is in beta">BETA</span>
       </a>
 
       <nav class="topnav" aria-label="Primary">
-        <a href="index.html">Components</a>
-        <a href="ai.html">AI Editor</a>
-        <a href="docs.html" class="active" aria-current="page">Docs</a>
+        <a href="index.html"><i class="ri-grid-2-line" aria-hidden="true"></i><span class="nav-label">Components</span></a>
+        <a href="ai.html"><i class="ri-sparkling-2-line" aria-hidden="true"></i><span class="nav-label">AI Editor</span></a>
+        <a href="docs.html" class="active" aria-current="page"><i class="ri-book-open-line" aria-hidden="true"></i><span class="nav-label">Docs</span></a>
       </nav>
 
       <div class="topbar-actions">
@@ -102,15 +102,25 @@
           <i class="ri-search-line" aria-hidden="true"></i>
           <input type="search" id="topbarDocsSearch" placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" spellcheck="false">
         </div>
+        <div class="search" id="componentSearch" role="search">
+          <i class="ri-search-line" aria-hidden="true"></i>
+          <input type="search" id="searchInput" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+          <button class="search-clear-btn" id="searchClearBtn" type="button" aria-label="Clear search" hidden>
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+          <kbd id="searchKbd">Ctrl K</kbd>
+        </div>
+        <div id="searchAutocomplete" role="listbox" aria-label="Component search results" hidden>
+          <div id="searchAutocompleteResults"></div>
+          <div id="searchAutocompleteEmpty" hidden>No matching components found</div>
+        </div>
         <button class="icon-btn" type="button" id="docsMenuToggle" aria-label="Open documentation menu" title="Menu">
           <i class="ri-menu-line" aria-hidden="true"></i>
         </button>
         <button class="icon-btn" type="button" id="themeToggle" aria-label="Toggle color theme" title="Toggle color theme">
           <i class="ri-moon-line" id="themeIcon" aria-hidden="true"></i>
         </button>
-        <a class="icon-btn" href="https://github.com/bhartshukla/ZIIUI_PLATEFORM_BETA" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
-          <i class="ri-github-fill" aria-hidden="true"></i>
-        </a>
+        <a class="icon-btn" href="https://github.com/bhartshukla/ZIIUI_PLATEFORM_BETA" target="_blank" rel="noopener noreferrer" class="toc__action"><i class="ri-github-fill" aria-hidden="true"></i> GitHub Repo</a>
       </div>
     </div>
   </header>

@@ -701,12 +701,12 @@
     <div class="topbar-inner">
       <a class="logo ziiui-logo-wrap" href="#" aria-label="ziiui home">
         <img class="logo-mark ziiui-logo-img" src="/ziiui-logo.jpg" alt="ziiui" width="895" height="348" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
-        <span class="beta-badge" title="This platform is in beta">beta</span>
+        <span class="beta-badge" title="This platform is in beta">BETA</span>
       </a>
       <nav class="topnav" aria-label="Primary">
-        <a href="#" class="active">Components</a>
-        <a href="ai.html">AI</a>
-        <a href="docs.html" target="_blank">Docs</a>
+        <a href="#" class="active" aria-current="page"><i class="ri-grid-2-line" aria-hidden="true"></i><span class="nav-label">Components</span></a>
+        <a href="ai.html"><i class="ri-sparkling-2-line" aria-hidden="true"></i><span class="nav-label">AI Editor</span></a>
+        <a href="docs.html" target="_blank"><i class="ri-book-open-line" aria-hidden="true"></i><span class="nav-label">Docs</span></a>
       </nav>
       <div class="search-navbar-slot" id="searchNavbarSlot"></div>
       <div class="search" id="componentSearch" role="search">
@@ -718,12 +718,16 @@
         </button>
         <kbd id="searchKbd">Ctrl K</kbd>
       </div>
+      <div id="searchAutocomplete" role="listbox" aria-label="Component search results" hidden>
+        <div id="searchAutocompleteResults"></div>
+        <div id="searchAutocompleteEmpty" hidden>No matching components found</div>
+      </div>
       <div class="topbar-actions">
         <button class="icon-btn" type="button" id="themeToggle" aria-label="Toggle color theme"
           title="Toggle color theme">
           <i class="ri-moon-line" id="themeIcon" aria-hidden="true"></i>
         </button>
-        <a class="icon-btn" href="https://github.com" target="_blank" rel="noopener noreferrer"
+        <a class="icon-btn" href="https://github.com/bhartshukla/ZIIUI_PLATEFORM_BETA" target="_blank" rel="noopener noreferrer"
           aria-label="GitHub repository">
           <i class="ri-github-fill" aria-hidden="true"></i>
         </a>

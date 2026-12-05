@@ -491,6 +491,173 @@ body {
   border-left: 1px solid var(--line)
 }
 
+/* ================================================================
+   BETA BADGE — premium compact product-status label
+   ================================================================ */
+.beta-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .55rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--mute);
+  background: transparent;
+  border: 1px solid var(--border-hover);
+  border-radius: 999px;
+  padding: .1rem .45rem;
+  line-height: 1;
+  margin-left: .15rem;
+  flex: none;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+
+.beta-badge:hover {
+  border-color: var(--border);
+  color: var(--fg);
+  background: var(--surface-hover);
+}
+
+[data-theme="light"] .beta-badge {
+  color: #4A4A4A;
+  border-color: #C9C9C9;
+}
+
+[data-theme="light"] .beta-badge:hover {
+  border-color: #888888;
+  color: #000000;
+  background: #E9E9E9;
+}
+
+/* ================================================================
+   NAV LINK ICONS
+   ================================================================ */
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.topnav a i {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ================================================================
+   SEARCH AUTOCOMPLETE DROPDOWN
+   ================================================================ */
+.search {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 380px;
+  margin-left: auto;
+  min-width: 0
+}
+
+.search-autocomplete {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+  overflow: hidden;
+  max-height: 340px;
+  display: none;
+  flex-direction: column;
+}
+
+[data-theme="light"] .search-autocomplete {
+  background: #FFFFFF;
+  border-color: #DDDDDD;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .12);
+}
+
+.search-autocomplete.open {
+  display: flex;
+}
+
+.search-autocomplete__results {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 300px;
+}
+
+.search-autocomplete__item {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .65rem .9rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background-color .15s ease;
+}
+
+.search-autocomplete__item:last-child {
+  border-bottom: 0;
+}
+
+.search-autocomplete__item:hover,
+.search-autocomplete__item.is-highlighted {
+  background: var(--surface-hover);
+}
+
+[data-theme="light"] .search-autocomplete__item:hover,
+[data-theme="light"] .search-autocomplete__item.is-highlighted {
+  background: #F1F1F1;
+}
+
+.search-autocomplete__item i {
+  font-size: 1rem;
+  color: var(--fg-2);
+  line-height: 1;
+  flex: none;
+}
+
+.search-autocomplete__item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-autocomplete__item-name {
+  font-size: .87rem;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: .1rem;
+}
+
+.search-autocomplete__item-category {
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.search-autocomplete__empty {
+  padding: 1rem .9rem;
+  font-size: .85rem;
+  color: var(--fg-2);
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+
+[data-theme="light"] .search-autocomplete__empty {
+  color: #888888;
+}
+
+/* Clear existing kbd positioning when autocomplete is active */
+.search.has-query kbd {
+  display: none;
+}
+
 .icon-btn {
   background: none;
   border: 0;
