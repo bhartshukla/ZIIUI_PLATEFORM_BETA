@@ -230,7 +230,7 @@ export async function generateCode({ component, session, request, signal }) {
       const response = await fetch(AI_ENDPOINT, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ model, messages, temperature: 0.7, max_tokens: maxTokens }),
+        body: JSON.stringify({ model, messages: messageList, temperature: 0.7, max_tokens: maxTokens }),
         signal: modelController.signal
       });
 

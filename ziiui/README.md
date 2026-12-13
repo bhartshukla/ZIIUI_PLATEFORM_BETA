@@ -149,6 +149,10 @@ npm run dev
 
 Never commit real credentials to source control. The project `.env` file is intended for local use only.
 
+## Optional account sign-in
+
+ZiiUI can use Supabase Auth for email one-time codes and Google sign-in. Accounts are optional and do not gate the public component library. See [AUTH_SETUP.md](AUTH_SETUP.md) for project setup, redirect URLs, email templates, and production email guidance. Use only the public anon/publishable key in `VITE_SUPABASE_ANON_KEY`; never expose a service-role key in browser code.
+
 ## Production build
 
 To produce a static production build:

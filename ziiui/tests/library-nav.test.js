@@ -263,6 +263,18 @@ describe('component library navigation', () => {
     expect(trailCards).toEqual(['snakehover', 'imagetrail']);
   });
 
+  it('matches component IDs and normalizes repeated whitespace in a query', () => {
+    const search = document.querySelector('#searchInput');
+    search.value = '  interactive   mask  ';
+    applySearch({ currentTarget: search });
+    expect(search.value).toBe('interactive mask');
+    expect([...document.querySelectorAll('.component-card')].map((card) => card.dataset.id)).toEqual(['maskdrag']);
+
+    search.value = 'maskdrag';
+    applySearch({ currentTarget: search });
+    expect([...document.querySelectorAll('.component-card')].map((card) => card.dataset.id)).toContain('maskdrag');
+  });
+
   it('keeps category filter chips clean without quantity count badges during search', () => {
     const search = document.querySelector('#searchInput');
     search.value = 'wave';

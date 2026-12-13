@@ -13,6 +13,7 @@ import { generateCode } from '../ai/client.js';
 import { getUserFacingAIMessage } from '../ai/prompt.js';
 import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../ai/request.js';
 import { createChatView } from '../ai/chat-view.js';
+import { initAuthUI } from '../lib/auth.js';
 
 let activeId = null;
 let compState = null;   // the active editing session (editing baseline)
@@ -204,6 +205,7 @@ function exportCode() {
 
 /* ---------- boot ---------- */
 async function boot() {
+  try { initAuthUI(); } catch (err) { report(err, 'auth'); }
   installGlobalErrorHandlers();
   installPreviewMessageHandler();
   el = {
@@ -306,7 +308,7 @@ async function boot() {
     return iconMap[cat] || 'ri-file-line';
   }
 
-  function aiRenderAutocomplete(query) {
+  function aiRenderAutocomplete(query, preserveHighlight = false) {
     if (!aiAutocomplete || !aiAutocompleteResults || !aiAutocompleteEmpty) {return;}
     const q = query.trim().toLowerCase();
     let results = [];
@@ -324,11 +326,11 @@ async function boot() {
       }).slice(0, 10);
     }
     aiAutocompleteItems = results;
-    aiAutocompleteHighlighted = -1;
+    if (!preserveHighlight) {aiAutocompleteHighlighted = -1;}
     if (results.length === 0) {
       aiAutocompleteResults.innerHTML = '';
       aiAutocompleteEmpty.hidden = q ? false : true;
-      aiAutocomplete.classList.remove('open');
+      aiAutocomplete.classList.toggle('open', Boolean(q));
       aiAutocomplete.hidden = !q;
       return;
     }
@@ -387,11 +389,11 @@ async function boot() {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         aiAutocompleteHighlighted = Math.min(aiAutocompleteHighlighted + 1, aiAutocompleteItems.length - 1);
-        aiRenderAutocomplete(aiSearch.value);
+        aiRenderAutocomplete(aiSearch.value, true);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         aiAutocompleteHighlighted = Math.max(aiAutocompleteHighlighted - 1, -1);
-        aiRenderAutocomplete(aiSearch.value);
+        aiRenderAutocomplete(aiSearch.value, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (aiAutocompleteHighlighted >= 0) {

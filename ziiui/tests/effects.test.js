@@ -489,9 +489,9 @@ describe('component video system', async () => {
     expect(getComponentVideo('maskdrag')).toBe('./assets/videos/maskdrag.mp4');
     expect(getComponentVideo('hero-section')).toBe('./assets/videos/hero-section.mp4');
     expect(getComponentVideoStatus('splitsection')).toBe(VIDEO_STATUS.AVAILABLE);
-    expect(getComponentVideoStatus('microhover')).toBe(VIDEO_STATUS.PENDING);
+    expect(getComponentVideoStatus('microhover')).toBe(VIDEO_STATUS.AVAILABLE);
     expect(getComponentVideoStatus('hero-section')).toBe(VIDEO_STATUS.AVAILABLE);
-    expect(getComponentVideo('microhover')).toBeNull();
+    expect(getComponentVideo('microhover')).toBe('./assets/videos/microhover.mp4');
     expect(getComponentVideo('not-registered')).toBeNull();
     expect(getComponentVideoStatus('not-registered')).toBe(VIDEO_STATUS.UNMAPPED);
     expect(getComponentVideoSource(BY_ID.splitsection)).toBe(getComponentVideo('splitsection'));

@@ -2,6 +2,9 @@
 import { copyText } from '../lib/clipboard.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
 import { EFFECTS } from '../effects/registry.js';
+import { initAuthUI } from '../lib/auth.js';
+
+try { initAuthUI(); } catch (error) { console.error('Could not initialize account controls.', error); }
 
 /* ---------- Reduced motion ---------- */
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -367,7 +370,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     return iconMap[cat] || 'ri-file-line';
   }
 
-  function docsRenderAutocomplete(query) {
+  function docsRenderAutocomplete(query, preserveHighlight = false) {
     if (!docsAutocomplete || !docsAutocompleteResults || !docsAutocompleteEmpty) {return;}
     const q = query.trim().toLowerCase();
     let results = [];
@@ -385,11 +388,11 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
       }).slice(0, 10);
     }
     docsAutocompleteItems = results;
-    docsAutocompleteHighlighted = -1;
+    if (!preserveHighlight) {docsAutocompleteHighlighted = -1;}
     if (results.length === 0) {
       docsAutocompleteResults.innerHTML = '';
       docsAutocompleteEmpty.hidden = q ? false : true;
-      docsAutocomplete.classList.remove('open');
+      docsAutocomplete.classList.toggle('open', Boolean(q));
       docsAutocomplete.hidden = !q;
       return;
     }
@@ -447,11 +450,11 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         docsAutocompleteHighlighted = Math.min(docsAutocompleteHighlighted + 1, docsAutocompleteItems.length - 1);
-        docsRenderAutocomplete(docsSearchInput.value);
+        docsRenderAutocomplete(docsSearchInput.value, true);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         docsAutocompleteHighlighted = Math.max(docsAutocompleteHighlighted - 1, -1);
-        docsRenderAutocomplete(docsSearchInput.value);
+        docsRenderAutocomplete(docsSearchInput.value, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (docsAutocompleteHighlighted >= 0) {

@@ -14,6 +14,7 @@ import {
 } from './library/nav.js';
 import { initAIPanel, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
 import { initAIMascot } from './library/ai-mascot.js';
+import { initAuthUI } from '../lib/auth.js';
 
 function wire() {
   const on = (id, evt, fn) => { const n = $(id); if (n) {n.addEventListener(evt, fn);} };
@@ -154,7 +155,7 @@ function wire() {
     return iconMap[cat] || 'ri-file-line';
   }
 
-  function renderAutocomplete(query) {
+  function renderAutocomplete(query, preserveHighlight = false) {
     if (!autocomplete || !autocompleteResults || !autocompleteEmpty) {return;}
 
     const q = query.trim().toLowerCase();
@@ -175,12 +176,12 @@ function wire() {
     }
 
     autocompleteItems = results;
-    autocompleteHighlighted = -1;
+    if (!preserveHighlight) {autocompleteHighlighted = -1;}
 
     if (results.length === 0) {
       autocompleteResults.innerHTML = '';
       autocompleteEmpty.hidden = q ? false : true;
-      autocomplete.classList.remove('open');
+      autocomplete.classList.toggle('open', Boolean(q));
       autocomplete.hidden = !q;
       return;
     }
@@ -245,11 +246,11 @@ function wire() {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         autocompleteHighlighted = Math.min(autocompleteHighlighted + 1, autocompleteItems.length - 1);
-        renderAutocomplete(search.value);
+        renderAutocomplete(search.value, true);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         autocompleteHighlighted = Math.max(autocompleteHighlighted - 1, -1);
-        renderAutocomplete(search.value);
+        renderAutocomplete(search.value, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (autocompleteHighlighted >= 0) {
@@ -405,6 +406,7 @@ function openCurrentRoute() {
 }
 
 function boot() {
+  try { initAuthUI(); } catch (err) { report(err, 'auth'); }
   installGlobalErrorHandlers();
   installPreviewMessageHandler();
   loadAISettings();

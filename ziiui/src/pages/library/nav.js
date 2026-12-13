@@ -49,6 +49,7 @@ function matchesSearch(effect, query) {
   const terms = query.split(/\s+/).filter(Boolean);
   const searchable = [
     effect.name,
+    effect.id,
     effect.note,
     effect.cat,
     ...(effect.categories || [])
@@ -893,7 +894,7 @@ export function syncSearchClearButton() {
 
 export function applySearch(event) {
   const source = event && event.currentTarget;
-  const query = source ? source.value.trim().toLowerCase() : searchQuery();
+  const query = source ? source.value.trim().toLowerCase().replace(/\s+/g, ' ') : searchQuery();
   visibleCardCount = CARD_INCREMENT;
   if (source && source.value.trim().toLowerCase() !== query) {source.value = query;}
   syncSearchClearButton();
