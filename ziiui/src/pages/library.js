@@ -15,6 +15,7 @@ import {
 import { initAIPanel, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
 import { initAIMascot } from './library/ai-mascot.js';
 import { initAuthUI } from '../lib/auth.js';
+import '../styles/style.css';
 
 function wire() {
   const on = (id, evt, fn) => { const n = $(id); if (n) {n.addEventListener(evt, fn);} };

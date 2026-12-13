@@ -14,6 +14,7 @@ import { getUserFacingAIMessage } from '../ai/prompt.js';
 import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../ai/request.js';
 import { createChatView } from '../ai/chat-view.js';
 import { initAuthUI } from '../lib/auth.js';
+import '../styles/style.css';
 
 let activeId = null;
 let compState = null;   // the active editing session (editing baseline)
