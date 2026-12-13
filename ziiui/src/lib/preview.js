@@ -26,7 +26,7 @@ export function errorDoc(title, message) {
 }
 
 /* Per-iframe lifecycle state, keyed by iframe DOM node. */
-const frames = new WeakMap();
+const frames = new Map();
 
 function getRecord(frame) {
   let record = frames.get(frame);
