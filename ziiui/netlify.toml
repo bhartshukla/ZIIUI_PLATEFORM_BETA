@@ -1,9 +1,14 @@
-# Netlify configuration for ZiiUI.
-#
-# AI requests are proxied from the frontend to the server-side function
-# /.netlify/functions/ai, which authenticates with OpenRouter using the
-# OPENROUTER_API_KEY environment variable. The frontend never sees the key.
 
+# ZiiUI - Netlify Configuration
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+# AI API redirects
 [[redirects]]
   from = "/api/ai"
   to = "/.netlify/functions/ai"
@@ -16,11 +21,8 @@
   status = 200
   force = true
 
+# Security headers
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; media-src 'self' https://zzzui.netlify.app; connect-src 'self' https://guqkxaociuwnkiaxwzrq.supabase.co wss://guqkxaociuwnkiaxwzrq.supabase.co; frame-src 'self'; worker-src 'self' blob:; base-uri 'self'; form-action 'self';"
-
-[build]
-  command = "npm run build"
-  publish = "dist"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; media-src 'self' https://zzzui.netlify.app https://ziiubeta.netlify.app; connect-src 'self' https://guqkxaociuwnkiaxwzrq.supabase.co wss://guqkxaociuwnkiaxwzrq.supabase.co; frame-src 'self'; worker-src 'self' blob:; base-uri 'self'; form-action 'self';"
