@@ -81,7 +81,7 @@ export function describeAIError(err) {
     }
     return 'AI request failed. Please try again.';
   }
-  if (m === 'NOKEY') {return 'AI is not configured. Use VITE_OPENROUTER_API_KEY for local development or configure VITE_AI_ENDPOINT to a server-side proxy for production.';}
+  if (m === 'NOKEY') {return 'AI is not configured. Add OPENROUTER_API_KEY to the server environment for the AI proxy.';}
   if (m === 'AUTH') {return 'OpenRouter rejected the API key. Check that your key is valid and has credits.';}
   if (m === 'RATE') {return 'OpenRouter rate limit reached. Please try again shortly.';}
   if (m === 'NETWORK') {return 'Could not reach OpenRouter. Check your internet connection.';}

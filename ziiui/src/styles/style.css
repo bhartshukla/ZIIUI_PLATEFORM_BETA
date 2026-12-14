@@ -556,17 +556,17 @@ body {
 }
 
 .search-autocomplete {
-  position: absolute;
-  top: calc(100% + 6px);
+  position: fixed;
+  top: 0;
   left: 0;
-  right: 0;
   z-index: 200;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
   overflow: hidden;
-  max-height: 340px;
+  max-height: min(55vh, 340px);
+  width: min(380px, calc(100vw - 16px));
   display: none;
   flex-direction: column;
 }
@@ -1501,7 +1501,7 @@ pre::-webkit-scrollbar-track {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  width: 56px;
+  width: 156px;
   height: 56px;
   padding: 0 8px;
   border-radius: 9999px;
@@ -1684,9 +1684,9 @@ pre::-webkit-scrollbar-track {
 
 .ai-fab-label {
   display: inline-block;
-  max-width: 0;
-  opacity: 0;
-  transform: translateX(-6px);
+  max-width: 95px;
+  opacity: 1;
+  transform: translateX(0);
   overflow: hidden;
   white-space: nowrap;
   color: var(--fg);
@@ -1695,6 +1695,18 @@ pre::-webkit-scrollbar-track {
     max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.22s ease 0.04s,
     transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
+}
+
+.ai-mode-select {
+  min-height: 36px;
+  padding: 0 .7rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card-bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
 }
 
 .ai-fab:hover,
@@ -2903,12 +2915,17 @@ pre::-webkit-scrollbar-track {
   .ai-fab {
     right: 14px;
     bottom: 14px;
-    padding: .7rem;
-    border-radius: 50%
+    width: 148px;
+    padding: 0 12px 0 8px;
+    gap: 8px;
+    border-radius: 9999px
   }
 
   .ai-fab-label {
-    display: none
+    display: inline-block;
+    max-width: 90px;
+    opacity: 1;
+    transform: none
   }
 
   .ai-panel {

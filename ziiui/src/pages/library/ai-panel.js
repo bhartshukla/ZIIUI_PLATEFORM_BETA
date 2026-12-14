@@ -8,7 +8,7 @@ import {
   getAISettings, setAutoPreview, startNewSession,
   getMessages
 } from '../../ai/state.js';
-import { generateCode } from '../../ai/client.js';
+import { askAI, generateCode } from '../../ai/client.js';
 import { getUserFacingAIMessage } from '../../ai/prompt.js';
 import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../../ai/request.js';
 import { createChatView } from '../../ai/chat-view.js';
@@ -79,9 +79,9 @@ function togglePanel(force) {
     el.panel.hidden = false;
     el.fab.classList.add('is-open');
     el.fab.setAttribute('aria-expanded', 'true');
-    if (el.headSub) {el.headSub.textContent = 'Choose a component';}
+    if (el.headSub) {el.headSub.textContent = 'Ask AI or choose a component to edit';}
     renderSelected();
-    if (chat) {chat.render([], 'Choose a component first before editing with AI.');}
+    if (chat) {chat.render([], 'Ask me about the component library, or switch to Edit after choosing a component.');}
     updateContextIndicator();
     syncAIInputState();
     return;
@@ -108,12 +108,15 @@ const CATEGORY_ICONS = {
 
 function syncAIInputState() {
   const hasSelection = !!store.cur;
+  const askMode = el.mode?.value === 'ask';
   if (el.prompt) {
-    el.prompt.disabled = !hasSelection || isBusy();
-    el.prompt.placeholder = hasSelection ? 'Describe the change you want to make…' : 'Select a component first to start editing';
+    el.prompt.disabled = (!hasSelection && !askMode) || isBusy();
+    el.prompt.placeholder = askMode ? 'Ask about components, animations, or usage…' : 'Describe the change you want to make…';
   }
   if (el.send) {
-    el.send.disabled = !hasSelection || isBusy();
+    el.send.disabled = (!hasSelection && !askMode) || isBusy();
+    const label = el.send.querySelector('span');
+    if (label) {label.textContent = askMode ? 'Ask' : 'Generate';}
   }
   const clearBtn = $('aiPromptClear');
   if (clearBtn) {
@@ -194,6 +197,10 @@ async function generate() {
   if (!session) { chat.add('err', 'No component selected.'); return; }
   const request = (el.prompt.value || '').trim();
   if (!request) { chat.add('err', 'Please describe what you want to change.'); return; }
+  if (el.mode?.value === 'ask') {
+    await askQuestion(request);
+    return;
+  }
   if (!store.html) { chat.add('err', 'No component code available yet.'); return; }
 
   const component = getComponent(cur.id);
@@ -284,6 +291,38 @@ async function generate() {
       syncAIInputState();
       setNavigationLocked(false);
     }
+  }
+}
+
+async function askQuestion(request) {
+  const session = store.compState;
+  const sessionId = session?.id || 'ziiui-general-ask';
+  const revision = Number(session?.revision || 0);
+  const req = beginRequest(sessionId, request, revision, 'library-ask');
+  if (!req) {chat.add('err', 'Unable to start the AI request.'); return;}
+  el.prompt.value = '';
+  syncAIInputState();
+  chat.add('user', request);
+  if (session) {addMessage(sessionId, 'user', request);}
+  chat.showLoading();
+  try {
+    const history = session ? getMessages(sessionId).slice(-10).map((message) => ({
+      role: message.role === 'assistant' ? 'assistant' : 'user', content: message.text
+    })) : [];
+    const answer = await askAI({ question: request, component: store.cur, history, signal: req.signal });
+    if (!isCurrent(req)) {return;}
+    chat.hideLoading();
+    chat.add('ai', answer);
+    if (session) {addMessage(sessionId, 'assistant', answer);}
+    say('AI answered your question.');
+  } catch (err) {
+    if (!isActiveRequest(req)) {return;}
+    chat.hideLoading();
+    el.prompt.value = request;
+    chat.add('err', getUserFacingAIMessage(err, Boolean(req.isUserCancelled)));
+  } finally {
+    endRequest(req);
+    syncAIInputState();
   }
 }
 
@@ -427,7 +466,7 @@ async function copyEdited() {
 export function initAIPanel() {
   el = {
     fab: $('aiFab'), panel: $('aiPanel'), close: $('aiClose'), msgs: $('aiMsgs'),
-    prompt: $('aiPrompt'), send: $('aiSend'), sel: $('aiSelCard'), headSub: $('aiHeadSub'),
+    prompt: $('aiPrompt'), send: $('aiSend'), mode: $('aiMode'), sel: $('aiSelCard'), headSub: $('aiHeadSub'),
     modal: $('aiModal'), modalTitle: $('aiModalTitle'), modalStatus: $('aiModalStatus'),
     code: $('aiCodeEditor'), previewFrame: $('aiPreviewFrame'), auto: $('aiAutoPreview'),
     context: $('aiContextText'), banner: $('aiLockBanner')
@@ -443,6 +482,7 @@ export function initAIPanel() {
   on('aiFab', 'click', () => togglePanel());
   on('aiClose', 'click', () => togglePanel(false));
   on('aiSend', 'click', guard(generate, 'aiGenerate'));
+  on('aiMode', 'change', syncAIInputState);
   on('aiCancelRequest', 'click', guard(cancelActiveRequest, 'aiCancel'));
   on('aiNewSession', 'click', () => {
     if (!store.cur) {
@@ -473,6 +513,7 @@ export function initAIPanel() {
   document.querySelectorAll('.ai-pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (el.prompt && !el.prompt.disabled) {
+        if (el.mode) {el.mode.value = 'edit'; syncAIInputState();}
         el.prompt.value = btn.dataset.prompt || btn.textContent.trim();
         el.prompt.style.height = 'auto';
         el.prompt.style.height = `${Math.min(Math.max(el.prompt.scrollHeight, 48), 140)  }px`;

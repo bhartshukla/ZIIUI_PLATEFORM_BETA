@@ -51,4 +51,22 @@ describe('AI generation request', () => {
     expect(request.messages.at(-1)).toEqual({ role: 'user', content: 'Keep the animation and change its color.' });
     expect(request.messages).not.toEqual([{ role: 'user', text: 'Earlier request' }]);
   });
+
+  it('answers a plain-language Ask request without treating the answer as component code', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ message: { content: 'The Text category contains text motion effects.' } }] })
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { askAI } = await import('../src/ai/client.js');
+    const answer = await askAI({ question: 'What is in the Text category?', history: [] });
+
+    expect(answer).toContain('Text category');
+    const request = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(request.model).toBe('test/model');
+    expect(request.messages.at(-1)).toEqual({ role: 'user', content: 'What is in the Text category?' });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
+  });
 });

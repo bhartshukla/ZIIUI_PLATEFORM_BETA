@@ -1,8 +1,7 @@
 /*
  * AI configuration.
  *
- * The API key is read only during local development. Production builds
- * require a server-side proxy configured with VITE_AI_ENDPOINT.
+ * AI requests always use the same-origin server-side proxy.
  */
 export const AI_STATE_KEY = 'ziiui-ai-state-v2';
 export const AI_ACTIVE_KEY = 'ziiui-ai-active-component';
@@ -27,11 +26,10 @@ export const AI_REQUEST_TIMEOUT_MS = positiveInt(env.VITE_AI_REQUEST_TIMEOUT_MS,
 export const AI_MAX_VERSIONS = 30;
 export const AI_MAX_MESSAGES = 60;
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 // Netlify Function that forwards to API using a server-side key.
 const PROXY_URL = '/api/ai';
 
-const DEFAULT_ENDPOINT = env.DEV ? OPENROUTER_URL : PROXY_URL;
+const DEFAULT_ENDPOINT = PROXY_URL;
 
 /**
  * 6 Free Coding Models configured in strict priority order:
@@ -43,6 +41,7 @@ const DEFAULT_ENDPOINT = env.DEV ? OPENROUTER_URL : PROXY_URL;
  * 6. Inkling 2 Small (Free)
  */
 export const DEFAULT_MODELS = [
+  'openrouter/free',
   'cohere/north-mini-code:free',
   'recursive/flint-v1.0:free',
   'nvidia/nemotron-3.5-lightning:free',
@@ -96,23 +95,16 @@ export function getModelMaxTokens(modelId) {
   return AI_MAX_TOKENS;
 }
 
-export const AI_ENDPOINT = (env.VITE_AI_ENDPOINT || '').trim() || DEFAULT_ENDPOINT;
-export const AI_USES_PROXY = AI_ENDPOINT !== OPENROUTER_URL;
+export const AI_ENDPOINT = DEFAULT_ENDPOINT;
+export const AI_USES_PROXY = true;
 
-/** Comma-separated override, e.g. VITE_AI_MODELS=cohere/north-mini-code:free,recursive/flint-v1.0:free */
-const modelOverride = (env.VITE_AI_MODELS || '').split(',').map((s) => s.trim()).filter(Boolean);
+/** Optional model override is limited to the router or OpenRouter's free tier IDs. */
+const modelOverride = (env.VITE_AI_MODELS || '').split(',').map((s) => s.trim())
+  .filter((model) => model === 'openrouter/free' || /^[a-z0-9._-]+\/[a-z0-9._-]+:free$/i.test(model));
 export const AI_MODELS = modelOverride.length ? modelOverride : DEFAULT_MODELS;
 
-const PLACEHOLDER = /your[_-]?(new[_-]?)?key|x{6,}|add your|paste/i;
-
-function cleanKey(raw) {
-  const key = String(raw || '').trim();
-  return key && !PLACEHOLDER.test(key) ? key : '';
-}
-
-export const AI_API_KEY = env.DEV
-  ? cleanKey(env.VITE_OPENROUTER_API_KEY)
-  : '';
+// Retained as an empty export for compatibility with existing client tests.
+export const AI_API_KEY = '';
 
 /** True when requests can be sent (own key, or a proxy that holds the key). */
-export const aiIsConfigured = () => AI_USES_PROXY || !!AI_API_KEY;
+export const aiIsConfigured = () => true;

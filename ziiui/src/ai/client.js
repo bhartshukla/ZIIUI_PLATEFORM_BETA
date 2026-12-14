@@ -6,10 +6,8 @@
  * AbortError when the request is cancelled or times out.
  */
 import {
-  AI_API_KEY,
   AI_ENDPOINT,
   AI_MODELS,
-  AI_USES_PROXY,
   aiIsConfigured,
   MODEL_METADATA,
   AI_MODEL_TIMEOUT_MS,
@@ -17,6 +15,7 @@ import {
   getModelMaxTokens
 } from './config.js';
 import { buildSystemPrompt, normalizeCode, looksLikeCode } from './prompt.js';
+import { EFFECTS } from '../effects/registry.js';
 
 import {
   classifyTaskIntent,
@@ -176,11 +175,6 @@ export async function generateCode({ component, session, request, signal }) {
   });
 
   const headers = { 'Content-Type': 'application/json' };
-  if (!AI_USES_PROXY) {
-    headers.Authorization = `Bearer ${  AI_API_KEY}`;
-    headers['HTTP-Referer'] = window.location.origin || 'https://ziiui.local';
-    headers['X-Title'] = 'ZiiUI';
-  }
 
   let lastError = null;
   let attempt = 0;
@@ -399,4 +393,54 @@ export async function generateCode({ component, session, request, signal }) {
 
   if (lastError && lastError.message === 'NETWORK') {throw lastError;}
   throw new Error('ALLMODELS');
+}
+
+/** Answer a plain-language question without generating or applying component code. */
+export async function askAI({ question, component = null, history = [], signal }) {
+  const prompt = String(question || '').trim();
+  if (!prompt || prompt.length > 4000) {throw new Error('INVALID');}
+  const context = component
+    ? `The user is viewing ${component.name || component.id} in ${component.category || 'the'} category.`
+    : 'The user is browsing the ZiiUI component library.';
+  const catalog = EFFECTS.map((effect) => `${effect.name} (${effect.cat}): ${effect.note || 'Animation component'}`).join('\n');
+  const messages = [
+    { role: 'system', content: `You are ZiiUI's helpful assistant for its web animation component library. ${context}\nUse this catalog as the source of truth for available effects:\n${catalog}\nAnswer clearly and briefly. Never claim to edit, save, or apply code in Ask mode. If a requested change needs code editing, direct the user to switch to Edit mode.` },
+    ...history.filter((message) => ['user', 'assistant'].includes(message.role) &&
+      typeof message.content === 'string' && message.content.trim() !== prompt)
+      .slice(-8).map((message) => ({ role: message.role, content: message.content.slice(0, 4000) })),
+    { role: 'user', content: prompt }
+  ];
+  let lastError = null;
+  for (const model of AI_MODELS) {
+    if (signal?.aborted) {throw abortError();}
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = setTimeout(() => controller.abort(), AI_MODEL_TIMEOUT_MS);
+    try {
+      const response = await fetch(AI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages, temperature: 0.5, max_tokens: 2048 }),
+        signal: controller.signal
+      });
+      if (!response.ok) {
+        lastError = new AIError(`API:${response.status}`, { status: response.status, model });
+        if (response.status === 401 || response.status === 403) {throw lastError;}
+        continue;
+      }
+      const data = await response.json();
+      const answer = extractResponseText(data).trim();
+      if (answer) {return answer.slice(0, 12000);}
+      lastError = new Error('EMPTY');
+    } catch (error) {
+      if (signal?.aborted) {throw abortError();}
+      lastError = error;
+      if (error?.name === 'AbortError') {lastError = new AIError('TIMEOUT', { status: 408, model });}
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+  throw lastError || new Error('ALLMODELS');
 }

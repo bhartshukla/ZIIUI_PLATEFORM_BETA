@@ -324,6 +324,11 @@
         </div>
         <div class="ai-msgs" id="aiMsgs" role="log" aria-live="polite" aria-label="AI conversation"></div>
         <div class="ai-input">
+          <label class="sr" for="aiMode">AI mode</label>
+          <select class="ai-mode-select" id="aiMode" aria-label="AI mode">
+            <option value="ask" selected>Ask</option>
+            <option value="edit">Edit</option>
+          </select>
           <label class="sr" for="aiPrompt">Describe the change you want to make</label>
           <textarea id="aiPrompt" rows="2" placeholder="Describe the change you want to make…" spellcheck="false"
             autocomplete="off"></textarea>
