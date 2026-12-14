@@ -38,7 +38,7 @@ test('component search keeps matches in its dropdown without changing the page',
   expect(errors).toEqual([]);
 });
 
-test('AI Ask mode answers without a selected component and keeps follow-up context', async ({ page }) => {
+test('AI chat answers questions without a selected component and keeps follow-up context', async ({ page }) => {
   const requests = [];
   await page.route('**/api/ai', async (route) => {
     const payload = route.request().postDataJSON();
@@ -55,7 +55,8 @@ test('AI Ask mode answers without a selected component and keeps follow-up conte
 
   await page.goto('/');
   await page.locator('#aiFab').click();
-  await expect(page.locator('#aiMode')).toHaveValue('ask');
+  await expect(page.locator('#aiMode')).toHaveCount(0);
+  await expect(page.locator('#aiSend')).toContainText('Send');
   const prompt = page.locator('#aiPrompt');
   await expect(prompt).toBeEnabled();
   await prompt.fill('What kinds of effects are in the library?');
@@ -74,22 +75,30 @@ test('AI Ask mode answers without a selected component and keeps follow-up conte
   });
 });
 
-test('AI Edit mode creates a draft for the selected component', async ({ page }) => {
+test('AI chat applies an edit request to the selected component', async ({ page }) => {
+  let requestCount = 0;
   await page.route('**/api/ai', async (route) => {
+    requestCount += 1;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        choices: [{ message: { content: '<!doctype html><html><head><style>body{color:#fff}</style></head><body><main><h1>Micro Hover AI draft</h1></main></body></html>' } }]
+        choices: [{ message: { content: requestCount === 1
+          ? 'Micro Hover creates a photo burst when a keyword is hovered.'
+          : '<!doctype html><html><head><style>body{color:#fff}</style></head><body><main><h1>Micro Hover AI draft</h1></main></body></html>' } }]
       })
     });
   });
 
   await page.goto('/?component=microhover', { waitUntil: 'domcontentloaded' });
   await page.locator('#aiFab').click();
-  await page.locator('#aiMode').selectOption('edit');
   const prompt = page.locator('#aiPrompt');
   await expect(prompt).toBeEnabled();
+  await prompt.fill('What does this component do?');
+  await prompt.press('Enter');
+  await expect(page.locator('#aiMsgs .ai-msg.ai').last())
+    .toContainText('Micro Hover creates a photo burst');
+
   await prompt.fill('Update the title color while preserving the hover animation.');
   await prompt.press('Enter');
   await expect(page.locator('#aiModal')).toBeVisible({ timeout: 15000 });

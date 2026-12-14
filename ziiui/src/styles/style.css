@@ -1542,6 +1542,12 @@ pre::-webkit-scrollbar-track {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.ai-fab-chat-icon {
+  color: #fff;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
 /* 3D Glossy Transparent Glass-Like Spherical Orb */
 .ai-orb {
   position: relative;
@@ -2527,7 +2533,7 @@ pre::-webkit-scrollbar-track {
 .ai-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: .5rem;
 }
 
@@ -2579,6 +2585,25 @@ pre::-webkit-scrollbar-track {
   border-radius: 10px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   transition: transform .15s ease, filter .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.ai-generate-btn {
+  flex: 0 0 auto;
+  min-width: 104px;
+  min-height: 44px;
+  justify-content: center;
+  gap: .5rem;
+  white-space: nowrap;
+  padding: .65rem 1rem !important;
+}
+
+.ai-btn-sparkle {display: none;}
+
+.ai-send-icon {
+  color: currentColor;
+  font-size: 1rem;
+  line-height: 1;
+  flex: 0 0 auto;
 }
 
 .ai-btn.primary:hover:not(:disabled),

@@ -8,7 +8,7 @@ import {
   getAISettings, setAutoPreview, startNewSession,
   getMessages
 } from '../../ai/state.js';
-import { askAI, generateCode } from '../../ai/client.js';
+import { askAI, classifyRequestIntent, generateCode } from '../../ai/client.js';
 import { getUserFacingAIMessage } from '../../ai/prompt.js';
 import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../../ai/request.js';
 import { createChatView } from '../../ai/chat-view.js';
@@ -21,7 +21,7 @@ let chat = null;  // chat view
 let autoTimer = null;
 let modalReturnFocus = null;
 let modalPreviousOverflow = '';
-let generalAskHistory = [];
+const generalAskHistory = [];
 
 export function updateDraftIndicators() {
   const isDraft = !!(store.editActive && store.edited && store.edited !== store.html);
@@ -109,20 +109,17 @@ const CATEGORY_ICONS = {
 
 function syncAIInputState() {
   const hasSelection = !!store.cur;
-  const askMode = el.mode?.value === 'ask';
   if (el.prompt) {
-    el.prompt.disabled = (!hasSelection && !askMode) || isBusy();
-    el.prompt.placeholder = askMode
-      ? (hasSelection ? `Ask about ${store.cur.name}, animations, or usage…` : 'Ask about components, animations, or usage…')
-      : (hasSelection ? 'Describe the change you want to make…' : 'Select a component first to edit');
+    el.prompt.disabled = isBusy();
+    el.prompt.placeholder = hasSelection
+      ? `Ask a question or describe a change to ${store.cur.name}…`
+      : 'Ask about ZiiUI, or select a component to edit…';
   }
   if (el.send) {
-    el.send.disabled = (!hasSelection && !askMode) || isBusy();
-    const label = el.send.querySelector('span');
-    if (label) {label.textContent = askMode ? 'Send' : 'Edit with AI';}
+    el.send.disabled = isBusy();
   }
   const suggestions = $('aiSuggestions');
-  if (suggestions) {suggestions.hidden = askMode;}
+  if (suggestions) {suggestions.hidden = !hasSelection;}
   const clearBtn = $('aiPromptClear');
   if (clearBtn) {
     clearBtn.hidden = !el.prompt || !el.prompt.value.trim();
@@ -176,20 +173,16 @@ function renderSelected() {
 
 function renderChat() {
   if (!chat) {return;}
-  const askMode = el.mode?.value === 'ask';
   if (!store.cur) {
-    chat.render(generalAskHistory.map((message) => ({ role: message.role, text: message.content })), askMode
-      ? 'Hi! I’m ZiiUI AI. Ask me about the component library, its effects, or how to use them.'
-      : 'Choose a component to edit, or switch to Ask for a general question.');
+    chat.render(generalAskHistory.map((message) => ({ role: message.role, text: message.content })),
+      'Hi! I’m ZiiUI AI. Ask about the library, or choose a component and tell me what you want to change.');
     syncAIInputState();
     return;
   }
   const session = store.compState;
   chat.render(
     session ? getMessages(session.id) : [],
-    askMode
-      ? `Hi! Ask me about ${store.cur.name}, its animation, or the library. Switch to Edit when you want to change it.`
-      : `I’m ready to edit ${store.cur.name}. Describe the change and I’ll preserve its current behavior.`
+    `Hi! I can answer questions about ${store.cur.name} or make a design change to it. What would you like?`
   );
   syncAIInputState();
 }
@@ -207,7 +200,7 @@ async function generate() {
   if (isBusy()) {return;}
   const request = (el.prompt.value || '').trim();
   if (!request) { chat.add('err', 'Enter a message first.'); return; }
-  if (el.mode?.value === 'ask') {
+  if (classifyRequestIntent(request) === 'ask') {
     await askQuestion(request);
     return;
   }
@@ -256,6 +249,7 @@ async function generate() {
         id: component.id,
         name: cur.name,
         category: cur.cat,
+        description: cur.note,
         original: component.originalCode
       },
       session,
@@ -490,7 +484,7 @@ async function copyEdited() {
 export function initAIPanel() {
   el = {
     fab: $('aiFab'), panel: $('aiPanel'), close: $('aiClose'), msgs: $('aiMsgs'),
-    prompt: $('aiPrompt'), send: $('aiSend'), mode: $('aiMode'), sel: $('aiSelCard'), headSub: $('aiHeadSub'),
+    prompt: $('aiPrompt'), send: $('aiSend'), sel: $('aiSelCard'), headSub: $('aiHeadSub'),
     modal: $('aiModal'), modalTitle: $('aiModalTitle'), modalStatus: $('aiModalStatus'),
     code: $('aiCodeEditor'), previewFrame: $('aiPreviewFrame'), auto: $('aiAutoPreview'),
     context: $('aiContextText'), banner: $('aiLockBanner')
@@ -506,15 +500,12 @@ export function initAIPanel() {
   on('aiFab', 'click', () => togglePanel());
   on('aiClose', 'click', () => togglePanel(false));
   on('aiSend', 'click', guard(generate, 'aiGenerate'));
-  on('aiMode', 'change', () => { renderChat(); syncAIInputState(); });
   on('aiCancelRequest', 'click', guard(cancelActiveRequest, 'aiCancel'));
   on('aiNewSession', 'click', () => {
     if (!store.cur) {
-      if (el.mode?.value === 'ask') {
-        generalAskHistory = [];
-        renderChat();
-        say('Started a new chat.');
-      } else {say('Select a component first to start an edit session.');}
+      generalAskHistory.length = 0;
+      renderChat();
+      say('Started a new chat.');
       return;
     }
     if (window.confirm(`Start a fresh AI session for "${store.cur.name}"?`)) {
@@ -541,7 +532,6 @@ export function initAIPanel() {
   document.querySelectorAll('.ai-pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (el.prompt && !el.prompt.disabled) {
-        if (el.mode) {el.mode.value = 'edit'; syncAIInputState();}
         el.prompt.value = btn.dataset.prompt || btn.textContent.trim();
         el.prompt.style.height = 'auto';
         el.prompt.style.height = `${Math.min(Math.max(el.prompt.scrollHeight, 48), 140)  }px`;

@@ -29,6 +29,19 @@ vi.mock('../src/ai/context-engine.js', () => ({
 afterEach(() => vi.unstubAllGlobals());
 
 describe('AI generation request', () => {
+  it.each([
+    ['What does Split Scroll do?', 'ask'],
+    ['How do I change the color?', 'ask'],
+    ['Who made you?', 'ask'],
+    ['Make it faster', 'edit'],
+    ['Could you make the background blue?', 'edit'],
+    ['a softer blue gradient', 'edit'],
+    ['hello', 'ask']
+  ])('routes "%s" to %s without a mode selector', async (message, expected) => {
+    const { classifyRequestIntent } = await import('../src/ai/client.js');
+    expect(classifyRequestIntent(message)).toBe(expected);
+  });
+
   it('sends the assembled system prompt, conversation context, and current request', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

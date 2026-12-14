@@ -325,22 +325,17 @@
         </div>
         <div class="ai-msgs" id="aiMsgs" role="log" aria-live="polite" aria-label="AI conversation"></div>
         <div class="ai-input">
-          <label class="sr" for="aiMode">AI mode</label>
-          <select class="ai-mode-select" id="aiMode" aria-label="AI mode">
-            <option value="ask" selected>Ask</option>
-            <option value="edit">Edit</option>
-          </select>
-          <label class="sr" for="aiPrompt">Describe the change you want to make</label>
+          <label class="sr" for="aiPrompt">Ask a question or describe the change you want to make</label>
           <textarea id="aiPrompt" rows="2" placeholder="Describe the change you want to make…" spellcheck="false"
             autocomplete="off"></textarea>
           <div class="ai-actions">
-            <span class="ai-hint">Enter to send · Shift + Enter for newline</span>
             <button class="ai-btn primary ai-generate-btn" id="aiSend" type="button">
+              <i class="ri-chat-3-line ai-send-icon" aria-hidden="true"></i>
               <svg class="ai-btn-sparkle" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
                 <path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z" fill="currentColor"/>
                 <path d="M19 2C19 3.7 17.7 5 16 5C17.7 5 19 6.3 19 8C19 6.3 20.3 5 22 5C20.3 5 19 3.7 19 2Z" fill="#FFFFFF" opacity="0.85"/>
               </svg>
-              <span>Generate</span>
+              <span>Send</span>
             </button>
           </div>
         </div>

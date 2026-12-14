@@ -9,7 +9,7 @@ import {
   getOrCreateComponentState, getMessages
 } from '../ai/state.js';
 import { EFFECTS, BY_ID, searchEffects } from '../effects/registry.js';
-import { askAI, generateCode } from '../ai/client.js';
+import { askAI, classifyRequestIntent, generateCode } from '../ai/client.js';
 import { getUserFacingAIMessage } from '../ai/prompt.js';
 import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../ai/request.js';
 import { createChatView } from '../ai/chat-view.js';
@@ -34,14 +34,10 @@ function runPreview() {
 function renderChat() {
   if (!compState) {
     chat.render(generalAskHistory.map((message) => ({ role: message.role, text: message.content })),
-      el.mode?.value === 'ask'
-        ? 'Hi! I’m ZiiUI AI. Ask about the component library, its effects, or how to use them.'
-        : 'Choose a component in the library, or switch to Ask for a general question.');
+      'Hi! I’m ZiiUI AI. Ask about the component library, its effects, or how to use them.');
     return;
   }
-  chat.render(getMessages(compState.id), el.mode?.value === 'ask'
-    ? `Ask me about ${displayName()}, its animation, or the component library.`
-    : `No messages yet for "${  displayName()  }". Describe an edit below.`);
+  chat.render(getMessages(compState.id), `Ask me about ${displayName()}, its animation, or describe a change you want.`);
 }
 
 function updateIndicator() {
@@ -50,20 +46,20 @@ function updateIndicator() {
 
 function setLocked(locked) {
   el.banner.hidden = !locked;
-  if (el.mode) {el.mode.disabled = !!locked;}
   updateModeState(!!locked);
   if (el.select) {el.select.disabled = !!locked;}
 }
 
 function updateModeState(locked = false) {
   if (!el.send) {return;}
-  const askMode = el.mode?.value === 'ask';
-  el.send.disabled = locked || isBusy() || (!askMode && !activeComponent);
+  el.send.disabled = locked || isBusy();
   const label = el.send.querySelector('span');
-  if (label) {label.textContent = askMode ? 'Send' : 'Edit with AI';}
+  if (label) {label.textContent = 'Send';}
   if (el.prompt) {
-    el.prompt.disabled = locked || (!askMode && !activeComponent);
-    el.prompt.placeholder = askMode ? 'Ask about components, animations, or usage…' : 'Describe the change you want to make…';
+    el.prompt.disabled = locked;
+    el.prompt.placeholder = activeComponent
+      ? `Ask a question or describe a change to ${displayName()}…`
+      : 'Ask about ZiiUI components, animations, or usage…';
   }
 }
 
@@ -111,12 +107,12 @@ function setActive(id) {
 async function generate() {
   if (isBusy()) { return; }
   const request = (el.prompt.value || '').trim();
-  if (!request) { chat.add('err', 'Please describe what you want to change.'); return; }
-  if (el.mode?.value === 'ask') {
+  if (!request) { chat.add('err', 'Type a message first.'); return; }
+  if (classifyRequestIntent(request) === 'ask') {
     await askQuestion(request);
     return;
   }
-  if (!activeComponent) { chat.add('err', 'Select a component or switch to Ask mode.'); return; }
+  if (!activeComponent) { chat.add('err', 'Select a component to edit. You can still ask a question about ZiiUI.'); return; }
   if (!activeComponent.originalCode) {
     chat.add('err', 'This component has no saved original code. Open it in the library first.');
     return;
@@ -145,6 +141,7 @@ async function generate() {
         id: activeComponent.id,
         name: activeComponent.name,
         category: activeComponent.category,
+        description: activeComponent.note,
         original: activeComponent.originalCode
       },
       session,
@@ -266,7 +263,7 @@ async function boot() {
   installGlobalErrorHandlers();
   installPreviewMessageHandler();
   el = {
-    headSub: $('aiContextText'), prompt: $('aiPrompt'), send: $('aiSend'), mode: $('aiMode'), code: $('aiCodeEditor'),
+    headSub: $('aiContextText'), prompt: $('aiPrompt'), send: $('aiSend'), code: $('aiCodeEditor'),
     preview: $('aiPreviewFrame'), auto: $('aiAutoPreview'), banner: $('aiLockBanner'),
     context: $('aiContextText'), select: $('aiComponentSelect')
   };
@@ -313,7 +310,6 @@ async function boot() {
   if (startId && el.select) { el.select.value = startId; }
 
   $('aiSend').addEventListener('click', guard(generate, 'generate'));
-  if (el.mode) {el.mode.addEventListener('change', () => { renderChat(); updateModeState(); });}
   $('aiCancelRequest').addEventListener('click', cancelActiveRequest);
   $('aiResetBtn').addEventListener('click', guard(resetToOriginal, 'reset'));
   $('aiCopyBtn').addEventListener('click', guard(copyCode, 'copy'));

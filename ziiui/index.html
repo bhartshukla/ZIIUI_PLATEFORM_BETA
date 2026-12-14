@@ -1088,21 +1088,12 @@
     </main>
   </div>
 
-  <button class="ai-fab" id="aiFab" type="button" aria-label="Edit current component with AI" aria-expanded="false"
-    aria-controls="aiPanel" title="Edit with AI" data-tooltip="Edit with AI" hidden>
+  <button class="ai-fab" id="aiFab" type="button" aria-label="Chat with ZiiUI AI" aria-expanded="false"
+    aria-controls="aiPanel" title="Chat with ZiiUI AI" data-tooltip="Chat with AI" hidden>
     <span class="ai-fab-icon-wrap" aria-hidden="true">
-      <span class="ai-orb" id="aiOrb">
-        <span class="ai-orb-core"></span>
-        <span class="ai-orb-caustics"></span>
-        <span class="ai-orb-eyes" id="aiOrbEyes">
-          <span class="ai-orb-eye ai-orb-eye--left"></span>
-          <span class="ai-orb-eye ai-orb-eye--right"></span>
-        </span>
-        <span class="ai-orb-specular"></span>
-        <span class="ai-orb-rim"></span>
-      </span>
+      <i class="ri-chat-3-line ai-fab-chat-icon" aria-hidden="true"></i>
     </span>
-    <span class="ai-fab-label">Edit with AI</span>
+    <span class="ai-fab-label">Chat with AI</span>
   </button>
 
   <section class="ai-panel" id="aiPanel" hidden aria-label="AI component editor">
@@ -1184,18 +1175,13 @@
         </div>
 
         <div class="ai-actions">
-          <label class="sr" for="aiMode">AI mode</label>
-          <select class="ai-mode-select" id="aiMode" aria-label="AI mode">
-            <option value="ask" selected>Ask</option>
-            <option value="edit">Edit component</option>
-          </select>
-          <span class="ai-hint"><kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for newline</span>
           <button class="ai-btn primary ai-generate-btn" id="aiSend" type="button">
+            <i class="ri-chat-3-line ai-send-icon" aria-hidden="true"></i>
             <svg class="ai-btn-sparkle" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
               <path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z" fill="currentColor"/>
               <path d="M19 2C19 3.7 17.7 5 16 5C17.7 5 19 6.3 19 8C19 6.3 20.3 5 22 5C20.3 5 19 3.7 19 2Z" fill="#FFFFFF" opacity="0.85"/>
             </svg>
-            <span>Generate</span>
+            <span>Send</span>
           </button>
         </div>
       </div>

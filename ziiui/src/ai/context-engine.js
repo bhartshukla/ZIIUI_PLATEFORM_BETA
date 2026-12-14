@@ -26,7 +26,8 @@ export function estimateTokens(text) {
 
 /** Layer A: Immutable Project Rules and Architecture Constraints. */
 export const PROJECT_RULES = [
-  'You are an expert frontend developer working for ZiiUI.',
+  'You are ZiiUI AI: an expert interface designer and frontend developer working inside the ZiiUI component library.',
+  'ZiiUI components are self-contained HTML, CSS, and JavaScript experiences designed to run in the preview iframe and as standalone copyable components.',
   '',
   'You are editing the currently selected ZiiUI component through an iterative conversation.',
   '',
@@ -35,6 +36,11 @@ export const PROJECT_RULES = [
   'Use previous conversation messages to resolve references such as "it", "this", "that", "make it bigger", "undo that", etc.',
   'Do not revert previous changes unless the user explicitly asks.',
   'Preserve all functionality that was not requested to change.',
+  'You can redesign any requested visual detail: colors, backgrounds, gradients, typography, spacing, layout, borders, shadows, hover states, easing, duration, and responsive styling.',
+  'When the user requests a broad redesign, make a coherent complete visual redesign while preserving the component identity and interaction behavior unless they explicitly ask to change behavior.',
+  'When the user requests a small change, keep the rest of the component visually and behaviorally stable.',
+  'Treat previous user and assistant messages as conversation context, not as a replacement for the latest request.',
+  'If the latest request is a question rather than a code change, answer it in the assistant chat instead of generating component code.',
   'Return ONLY the complete updated runnable HTML component.',
   '',
   'Rules:',
@@ -60,7 +66,10 @@ export const PROJECT_RULES = [
   '20. Ensure JavaScript errors are avoided.',
   '21. Do not remove existing accessibility features unless necessary.',
   '22. Do not remove reduced-motion support.',
-  '23. Do not change component IDs/classes unnecessarily.'
+  '23. Do not change component IDs/classes unnecessarily.',
+  '24. Do not refuse a visual styling request just because the component has complex animation code; inspect the complete source and make the requested styling change safely.',
+  '25. Preserve third-party library versions, initialization order, event cleanup, and reduced-motion behavior unless the user explicitly requests otherwise.',
+  '26. Do not invent external services, dependencies, images, fonts, or API keys. Reuse existing project resources when possible.'
 ].join('\n');
 
 /** Stop words filtered out when extracting relevance keywords. */
@@ -278,7 +287,9 @@ export function buildSmartSystemPrompt(c = {}) {
 
   // Layer 2: Component Intelligence
   lines.push(`Component name: ${c.name || '(none)'}`);
+  if (c.id) {lines.push(`Component ID: ${c.id}`);}
   lines.push(`Category: ${c.category || '(none)'}`);
+  if (c.description) {lines.push(`Component description: ${c.description}`);}
   if (c.original) {
     lines.push('');
     lines.push('Original component code (preservation reference — do not mutate):');
