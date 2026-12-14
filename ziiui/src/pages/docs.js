@@ -444,9 +444,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
         docsRenderAutocomplete(docsSearchInput.value, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (docsAutocompleteHighlighted >= 0) {
-          docsSelectAutocompleteItem(docsAutocompleteHighlighted);
-        }
+        docsRenderAutocomplete(docsSearchInput.value, true);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         docsCloseAutocomplete();

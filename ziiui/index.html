@@ -1164,11 +1164,6 @@
     <div class="ai-input" id="aiInputWrap">
       <div class="ai-composer-container">
         <div class="ai-composer-main">
-          <label class="sr" for="aiMode">AI mode</label>
-          <select class="ai-mode-select" id="aiMode" aria-label="AI mode">
-            <option value="ask" selected>Ask</option>
-            <option value="edit">Edit</option>
-          </select>
           <div class="ai-composer-icon" aria-hidden="true">
             <svg class="ai-sparkle-svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
               <path d="M12 2C12 7.5 7.5 12 2 12C7.5 12 12 16.5 12 22C12 16.5 16.5 12 22 12C16.5 12 12 7.5 12 2Z" fill="#2196FF"/>
@@ -1189,6 +1184,11 @@
         </div>
 
         <div class="ai-actions">
+          <label class="sr" for="aiMode">AI mode</label>
+          <select class="ai-mode-select" id="aiMode" aria-label="AI mode">
+            <option value="ask" selected>Ask</option>
+            <option value="edit">Edit component</option>
+          </select>
           <span class="ai-hint"><kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for newline</span>
           <button class="ai-btn primary ai-generate-btn" id="aiSend" type="button">
             <svg class="ai-btn-sparkle" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">

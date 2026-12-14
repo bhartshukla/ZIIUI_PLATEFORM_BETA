@@ -44,7 +44,7 @@ export function createChatView(container) {
     if (l) {l.remove();}
   }
 
-  function showLoading() {
+  function showLoading(title = 'ZiiUI AI is thinking…', subtitle = 'Preparing a response') {
     if (!container) {return;}
     hideLoading();
     const d = document.createElement('div');
@@ -59,14 +59,16 @@ export function createChatView(container) {
           </svg>
         </div>
         <div class="ai-loading-text-wrap">
-          <strong class="ai-loading-title">Generating your personalized component...</strong>
-          <span class="ai-loading-subtitle">Applying design system and interactive behaviors</span>
+          <strong class="ai-loading-title"></strong>
+          <span class="ai-loading-subtitle"></span>
         </div>
       </div>
       <div class="ai-loading-bar-track">
         <div class="ai-loading-bar-indicator"></div>
       </div>
     `;
+    d.querySelector('.ai-loading-title').textContent = title;
+    d.querySelector('.ai-loading-subtitle').textContent = subtitle;
     container.append(d);
     scroll();
   }

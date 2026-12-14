@@ -20,6 +20,7 @@ const CATEGORY_ICONS = {
 let onSelectEffect = null;
 let onShowCategory = () => {};
 let activeCategory = 'All';
+let appliedCatalogSearch = '';
 let activeEffectId = null;
 let navigationLocked = false;
 const displayEffects = [...EFFECTS];
@@ -30,8 +31,7 @@ let viewMode = 'grid';
 let sortMode = 'featured';
 
 function searchQuery() {
-  const input = $('searchInput');
-  return input ? input.value.trim().toLowerCase() : '';
+  return appliedCatalogSearch;
 }
 
 function setActiveCategory(category) {
@@ -885,6 +885,7 @@ export function syncSearchClearButton() {
 export function applySearch(event) {
   const source = event && event.currentTarget;
   const query = source ? source.value.trim().toLowerCase().replace(/\s+/g, ' ') : searchQuery();
+  appliedCatalogSearch = query;
   visibleCardCount = CARD_INCREMENT;
   if (source && source.value.trim().toLowerCase() !== query) {source.value = query;}
   syncSearchClearButton();

@@ -21,6 +21,7 @@ let chat = null;  // chat view
 let autoTimer = null;
 let modalReturnFocus = null;
 let modalPreviousOverflow = '';
+let generalAskHistory = [];
 
 export function updateDraftIndicators() {
   const isDraft = !!(store.editActive && store.edited && store.edited !== store.html);
@@ -81,7 +82,7 @@ function togglePanel(force) {
     el.fab.setAttribute('aria-expanded', 'true');
     if (el.headSub) {el.headSub.textContent = 'Ask AI or choose a component to edit';}
     renderSelected();
-    if (chat) {chat.render([], 'Ask me about the component library, or switch to Edit after choosing a component.');}
+    renderChat();
     updateContextIndicator();
     syncAIInputState();
     return;
@@ -111,13 +112,17 @@ function syncAIInputState() {
   const askMode = el.mode?.value === 'ask';
   if (el.prompt) {
     el.prompt.disabled = (!hasSelection && !askMode) || isBusy();
-    el.prompt.placeholder = askMode ? 'Ask about components, animations, or usage…' : 'Describe the change you want to make…';
+    el.prompt.placeholder = askMode
+      ? (hasSelection ? `Ask about ${store.cur.name}, animations, or usage…` : 'Ask about components, animations, or usage…')
+      : (hasSelection ? 'Describe the change you want to make…' : 'Select a component first to edit');
   }
   if (el.send) {
     el.send.disabled = (!hasSelection && !askMode) || isBusy();
     const label = el.send.querySelector('span');
-    if (label) {label.textContent = askMode ? 'Ask' : 'Generate';}
+    if (label) {label.textContent = askMode ? 'Send' : 'Edit with AI';}
   }
+  const suggestions = $('aiSuggestions');
+  if (suggestions) {suggestions.hidden = askMode;}
   const clearBtn = $('aiPromptClear');
   if (clearBtn) {
     clearBtn.hidden = !el.prompt || !el.prompt.value.trim();
@@ -171,11 +176,20 @@ function renderSelected() {
 
 function renderChat() {
   if (!chat) {return;}
-  if (!store.cur) { chat.render([], 'Select a component to start editing.'); syncAIInputState(); return; }
+  const askMode = el.mode?.value === 'ask';
+  if (!store.cur) {
+    chat.render(generalAskHistory.map((message) => ({ role: message.role, text: message.content })), askMode
+      ? 'Hi! I’m ZiiUI AI. Ask me about the component library, its effects, or how to use them.'
+      : 'Choose a component to edit, or switch to Ask for a general question.');
+    syncAIInputState();
+    return;
+  }
   const session = store.compState;
   chat.render(
     session ? getMessages(session.id) : [],
-    'Hi! Pick a component on the left, then tell me what you want to change.'
+    askMode
+      ? `Hi! Ask me about ${store.cur.name}, its animation, or the library. Switch to Edit when you want to change it.`
+      : `I’m ready to edit ${store.cur.name}. Describe the change and I’ll preserve its current behavior.`
   );
   syncAIInputState();
 }
@@ -191,16 +205,17 @@ function updateContextIndicator() {
 /* ---------- generate ---------- */
 async function generate() {
   if (isBusy()) {return;}
-  const cur = store.cur;
-  if (!cur) { chat.add('err', 'Select a component first.'); return; }
-  const session = store.compState;
-  if (!session) { chat.add('err', 'No component selected.'); return; }
   const request = (el.prompt.value || '').trim();
-  if (!request) { chat.add('err', 'Please describe what you want to change.'); return; }
+  if (!request) { chat.add('err', 'Enter a message first.'); return; }
   if (el.mode?.value === 'ask') {
     await askQuestion(request);
     return;
   }
+  const cur = store.cur;
+  if (!cur) { chat.add('err', 'Select a component first.'); return; }
+  const session = store.compState;
+  if (!session) { chat.add('err', 'No component selected.'); return; }
+  if (!request) { chat.add('err', 'Please describe what you want to change.'); return; }
   if (!store.html) { chat.add('err', 'No component code available yet.'); return; }
 
   const component = getComponent(cur.id);
@@ -232,7 +247,7 @@ async function generate() {
   setNavigationLocked(true);
   addMessage(sessionId, 'user', request);
   chat.add('user', request);
-  chat.showLoading();
+  chat.showLoading(`Updating ${cur.name}…`, 'Applying your requested change while preserving the component behavior');
   say('AI is editing your component…');
 
   try {
@@ -298,22 +313,31 @@ async function askQuestion(request) {
   const session = store.compState;
   const sessionId = session?.id || 'ziiui-general-ask';
   const revision = Number(session?.revision || 0);
+  const history = session
+    ? getMessages(sessionId).slice(-10).map((message) => ({
+      role: message.role === 'assistant' ? 'assistant' : 'user', content: message.text
+    }))
+    : generalAskHistory.slice(-10);
   const req = beginRequest(sessionId, request, revision, 'library-ask');
   if (!req) {chat.add('err', 'Unable to start the AI request.'); return;}
   el.prompt.value = '';
   syncAIInputState();
   chat.add('user', request);
   if (session) {addMessage(sessionId, 'user', request);}
-  chat.showLoading();
+  else {generalAskHistory.push({ role: 'user', content: request });}
+  chat.showLoading('Thinking…', 'Using your conversation to prepare a helpful answer');
   try {
-    const history = session ? getMessages(sessionId).slice(-10).map((message) => ({
-      role: message.role === 'assistant' ? 'assistant' : 'user', content: message.text
-    })) : [];
-    const answer = await askAI({ question: request, component: store.cur, history, signal: req.signal });
+    const answer = await askAI({
+      question: request,
+      component: store.cur ? { id: store.cur.id, name: store.cur.name, category: store.cur.cat, note: store.cur.note } : null,
+      history,
+      signal: req.signal
+    });
     if (!isCurrent(req)) {return;}
     chat.hideLoading();
     chat.add('ai', answer);
     if (session) {addMessage(sessionId, 'assistant', answer);}
+    else {generalAskHistory.push({ role: 'assistant', content: answer });}
     say('AI answered your question.');
   } catch (err) {
     if (!isActiveRequest(req)) {return;}
@@ -482,11 +506,15 @@ export function initAIPanel() {
   on('aiFab', 'click', () => togglePanel());
   on('aiClose', 'click', () => togglePanel(false));
   on('aiSend', 'click', guard(generate, 'aiGenerate'));
-  on('aiMode', 'change', syncAIInputState);
+  on('aiMode', 'change', () => { renderChat(); syncAIInputState(); });
   on('aiCancelRequest', 'click', guard(cancelActiveRequest, 'aiCancel'));
   on('aiNewSession', 'click', () => {
     if (!store.cur) {
-      say('Select a component first to start a session.');
+      if (el.mode?.value === 'ask') {
+        generalAskHistory = [];
+        renderChat();
+        say('Started a new chat.');
+      } else {say('Select a component first to start an edit session.');}
       return;
     }
     if (window.confirm(`Start a fresh AI session for "${store.cur.name}"?`)) {

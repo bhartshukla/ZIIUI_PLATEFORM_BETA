@@ -21,6 +21,7 @@ let activeComponent = null; // the immutable source component
 let autoTimer = null;
 let chat = null;
 let el = {};
+const generalAskHistory = [];
 
 const displayName = () => (activeComponent && (activeComponent.name || activeId)) || '';
 
@@ -32,10 +33,15 @@ function runPreview() {
 
 function renderChat() {
   if (!compState) {
-    chat.render([], 'Open a component in the library and use the AI panel, then come back here.');
+    chat.render(generalAskHistory.map((message) => ({ role: message.role, text: message.content })),
+      el.mode?.value === 'ask'
+        ? 'Hi! I’m ZiiUI AI. Ask about the component library, its effects, or how to use them.'
+        : 'Choose a component in the library, or switch to Ask for a general question.');
     return;
   }
-  chat.render(getMessages(compState.id), `No messages yet for "${  displayName()  }". Ask for a change below.`);
+  chat.render(getMessages(compState.id), el.mode?.value === 'ask'
+    ? `Ask me about ${displayName()}, its animation, or the component library.`
+    : `No messages yet for "${  displayName()  }". Describe an edit below.`);
 }
 
 function updateIndicator() {
@@ -46,7 +52,7 @@ function setLocked(locked) {
   el.banner.hidden = !locked;
   if (el.mode) {el.mode.disabled = !!locked;}
   updateModeState(!!locked);
-  el.select.disabled = !!locked;
+  if (el.select) {el.select.disabled = !!locked;}
 }
 
 function updateModeState(locked = false) {
@@ -54,7 +60,7 @@ function updateModeState(locked = false) {
   const askMode = el.mode?.value === 'ask';
   el.send.disabled = locked || isBusy() || (!askMode && !activeComponent);
   const label = el.send.querySelector('span');
-  if (label) {label.textContent = askMode ? 'Ask' : 'Generate';}
+  if (label) {label.textContent = askMode ? 'Send' : 'Edit with AI';}
   if (el.prompt) {
     el.prompt.disabled = locked || (!askMode && !activeComponent);
     el.prompt.placeholder = askMode ? 'Ask about components, animations, or usage…' : 'Describe the change you want to make…';
@@ -62,6 +68,7 @@ function updateModeState(locked = false) {
 }
 
 function populatePicker() {
+  if (!el.select) {return;}
   const comps = Object.values(getAIState().components)
     .sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0));
   el.select.innerHTML = '';
@@ -129,7 +136,7 @@ async function generate() {
   setLocked(true);
   addMessage(sessionId, 'user', request);
   chat.add('user', request);
-  chat.showLoading();
+  chat.showLoading(`Updating ${displayName()}…`, 'Preserving the component while applying your requested change');
   say('AI is editing…');
 
   try {
@@ -183,22 +190,24 @@ async function askQuestion(request) {
   const session = compState;
   const sessionId = session?.id || 'ziiui-editor-general-ask';
   const revision = Number(session?.revision || 0);
+  const history = session ? getMessages(sessionId).slice(-10).map((message) => ({
+    role: message.role === 'assistant' ? 'assistant' : 'user', content: message.text
+  })) : generalAskHistory.slice(-10);
   const req = beginRequest(sessionId, request, revision, 'editor-ask');
   if (!req) {chat.add('err', 'Unable to start the AI request.'); return;}
   el.prompt.value = '';
   updateModeState(true);
   chat.add('user', request);
   if (session) {addMessage(sessionId, 'user', request);}
-  chat.showLoading();
+  else {generalAskHistory.push({ role: 'user', content: request });}
+  chat.showLoading('Thinking…', 'Using your conversation to prepare a helpful answer');
   try {
-    const history = session ? getMessages(sessionId).slice(-10).map((message) => ({
-      role: message.role === 'assistant' ? 'assistant' : 'user', content: message.text
-    })) : [];
     const answer = await askAI({ question: request, component: activeComponent, history, signal: req.signal });
     if (!isCurrent(req)) {return;}
     chat.hideLoading();
     chat.add('ai', answer);
     if (session) {addMessage(sessionId, 'assistant', answer);}
+    else {generalAskHistory.push({ role: 'assistant', content: answer });}
     say('AI answered your question.');
   } catch (err) {
     if (!isActiveRequest(req)) {return;}
@@ -257,7 +266,7 @@ async function boot() {
   installGlobalErrorHandlers();
   installPreviewMessageHandler();
   el = {
-    headSub: $('aiHeadSub'), prompt: $('aiPrompt'), send: $('aiSend'), mode: $('aiMode'), code: $('aiCodeEditor'),
+    headSub: $('aiContextText'), prompt: $('aiPrompt'), send: $('aiSend'), mode: $('aiMode'), code: $('aiCodeEditor'),
     preview: $('aiPreviewFrame'), auto: $('aiAutoPreview'), banner: $('aiLockBanner'),
     context: $('aiContextText'), select: $('aiComponentSelect')
   };
@@ -301,16 +310,16 @@ async function boot() {
 
   populatePicker();
   setActive(startId);
-  if (startId) { el.select.value = startId; }
+  if (startId && el.select) { el.select.value = startId; }
 
   $('aiSend').addEventListener('click', guard(generate, 'generate'));
-  if (el.mode) {el.mode.addEventListener('change', () => updateModeState());}
+  if (el.mode) {el.mode.addEventListener('change', () => { renderChat(); updateModeState(); });}
   $('aiCancelRequest').addEventListener('click', cancelActiveRequest);
   $('aiResetBtn').addEventListener('click', guard(resetToOriginal, 'reset'));
   $('aiCopyBtn').addEventListener('click', guard(copyCode, 'copy'));
   const exportBtn = $('aiExportBtn');
   if (exportBtn) { exportBtn.addEventListener('click', guard(exportCode, 'export')); }
-  el.select.addEventListener('change', () => setActive(el.select.value));
+  if (el.select) {el.select.addEventListener('change', () => setActive(el.select.value));}
   el.prompt.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!isBusy()) { generate(); } }
   });
@@ -435,9 +444,7 @@ async function boot() {
         aiRenderAutocomplete(aiSearch.value, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (aiAutocompleteHighlighted >= 0) {
-          aiSelectAutocompleteItem(aiAutocompleteHighlighted);
-        }
+        aiRenderAutocomplete(aiSearch.value, true);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         aiCloseAutocomplete();

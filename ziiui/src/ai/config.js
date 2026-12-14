@@ -32,54 +32,47 @@ const PROXY_URL = '/api/ai';
 const DEFAULT_ENDPOINT = PROXY_URL;
 
 /**
- * 6 Free Coding Models configured in strict priority order:
- * 1. Cohere — North Mini Code (Free)
- * 2. Recursive — Flint (Free)
- * 3. NVIDIA — Nemotron 3.5 Lightning (Free)
- * 4. Dots — Dots3-Note Preview (Free)
- * 5. NVIDIA — Nemotron 3 Ultra (Free)
- * 6. Inkling 2 Small (Free)
+ * Six free chat models tried in priority order. OpenRouter availability may change.
  */
 export const DEFAULT_MODELS = [
-  'openrouter/free',
-  'cohere/north-mini-code:free',
-  'recursive/flint-v1.0:free',
+  'meta/muse-ember-1.1:free',
   'nvidia/nemotron-3.5-lightning:free',
-  'dots-studio/dots-3-note-preview:free',
-  'nvidia/nemotron-3-ultra-550b-a55b:free',
-  'thinkingmachines/inkling-2-small:free'
+  'recursive/flint-v1.1:free',
+  'liquid/lfm-3-1.7b:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free'
 ];
 
 export const MODEL_METADATA = {
-  'cohere/north-mini-code:free': {
-    name: 'Cohere — North Mini Code (Free)',
-    context: 256000,
-    maxTokens: 64000
-  },
-  'recursive/flint-v1.0:free': {
-    name: 'Recursive — Flint (Free)',
-    context: 262144,
-    maxTokens: 235929
+  'meta/muse-ember-1.1:free': {
+    name: 'Meta Muse Ember 1.1 (Free)',
+    context: 1000000,
+    maxTokens: 16384
   },
   'nvidia/nemotron-3.5-lightning:free': {
     name: 'NVIDIA — Nemotron 3.5 Lightning (Free)',
     context: 1000000,
     maxTokens: 65536
   },
-  'dots-studio/dots-3-note-preview:free': {
-    name: 'Dots — Dots3-Note Preview (Free)',
-    context: 512000,
-    maxTokens: 460800
+  'recursive/flint-v1.1:free': {
+    name: 'Recursive Flint 1.1 (Free)',
+    context: 262144,
+    maxTokens: 16384
+  },
+  'liquid/lfm-3-1.7b:free': {
+    name: 'Liquid LFM 3.1 1.7B (Free)',
+    context: 32768,
+    maxTokens: 8192
+  },
+  'google/gemma-4-26b-a4b-it:free': {
+    name: 'Google Gemma 4 26B (Free)',
+    context: 262144,
+    maxTokens: 16384
   },
   'nvidia/nemotron-3-ultra-550b-a55b:free': {
-    name: 'NVIDIA — Nemotron 3 Ultra (Free)',
+    name: 'NVIDIA Nemotron 3 Ultra (Free)',
     context: 1000000,
-    maxTokens: 65536
-  },
-  'thinkingmachines/inkling-2-small:free': {
-    name: 'Inkling 2 Small (Free)',
-    context: 1048576,
-    maxTokens: 131072
+    maxTokens: 16384
   }
 };
 
@@ -98,9 +91,9 @@ export function getModelMaxTokens(modelId) {
 export const AI_ENDPOINT = DEFAULT_ENDPOINT;
 export const AI_USES_PROXY = true;
 
-/** Optional model override is limited to the router or OpenRouter's free tier IDs. */
+/** Optional model override is limited to the six configured free models. */
 const modelOverride = (env.VITE_AI_MODELS || '').split(',').map((s) => s.trim())
-  .filter((model) => model === 'openrouter/free' || /^[a-z0-9._-]+\/[a-z0-9._-]+:free$/i.test(model));
+  .filter((model) => DEFAULT_MODELS.includes(model));
 export const AI_MODELS = modelOverride.length ? modelOverride : DEFAULT_MODELS;
 
 // Retained as an empty export for compatibility with existing client tests.

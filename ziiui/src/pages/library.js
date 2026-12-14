@@ -4,7 +4,7 @@ import { installPreviewMessageHandler } from '../lib/preview.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
 import { BY_ID, searchEffects } from '../effects/registry.js';
 import { loadAIState, loadAISettings } from '../ai/state.js';
-import { buildNav, applySearch, openSidebar, closeSidebar } from './library/nav.js';
+import { buildNav, applySearch, syncSearchClearButton, openSidebar, closeSidebar } from './library/nav.js';
 import {
   selectEffect, showDiscovery, showMissingComponent, rebuild, replay,
   onInput, onCopy, handleCodeTabEvent, onCopyTab, setView, openInNewWindow
@@ -76,7 +76,7 @@ function wire() {
   });
 
   if (search) {
-    search.addEventListener('input', guard(applySearch, 'search'));
+    search.addEventListener('input', syncSearchClearButton);
     search.addEventListener('keydown', (e) => {
       // When autocomplete is open, let the autocomplete handler manage keys
       if (autocomplete && autocomplete.classList.contains('open')) {return;}
@@ -85,31 +85,12 @@ function wire() {
         e.preventDefault();
         search.value = '';
         applySearch({ currentTarget: search });
+        closeAutocomplete();
         search.blur();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        const firstCard = document.querySelector(
-          `#${getViewMode() === 'list' ? 'componentList' : 'componentGrid'} .component-list-item:not(:disabled), #componentGrid .component-card:not(:disabled)`
-        );
-        const firstLink = document.querySelector('#nav .component-link:not(:disabled)');
-        const catalog = $('catalogSection');
-        if (firstCard && (!catalog || !catalog.hidden)) {
-          firstCard.focus();
-        } else if (firstLink) {
-          firstLink.focus();
-        }
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        const firstCard = document.querySelector(
-          `#${getViewMode() === 'list' ? 'componentList' : 'componentGrid'} .component-list-item:not(:disabled), #componentGrid .component-card:not(:disabled)`
-        );
-        const firstLink = document.querySelector('#nav .component-link:not(:disabled)');
-        const catalog = $('catalogSection');
-        if (firstCard && (!catalog || !catalog.hidden)) {
-          firstCard.click();
-        } else if (firstLink) {
-          firstLink.click();
-        }
+        positionAutocomplete();
+        renderAutocomplete(search.value);
       }
     });
   }
@@ -243,9 +224,8 @@ function wire() {
         renderAutocomplete(search.value, true);
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (autocompleteHighlighted >= 0) {
-          selectAutocompleteItem(autocompleteHighlighted);
-        }
+        // Keep Enter inside the search flow; open a component only on click.
+        renderAutocomplete(search.value, true);
       } else if (e.key === 'Escape') {
         e.preventDefault();
         closeAutocomplete();

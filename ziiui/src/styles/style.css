@@ -1698,6 +1698,10 @@ pre::-webkit-scrollbar-track {
 }
 
 .ai-mode-select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 92px;
+  max-width: 132px;
   min-height: 36px;
   padding: 0 .7rem;
   border: 1px solid var(--border);
@@ -1750,6 +1754,8 @@ pre::-webkit-scrollbar-track {
   background: #102144;
   border-color: #38BDF8;
   color: #F5F7FA;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .ai-fab.is-open .ai-orb {
