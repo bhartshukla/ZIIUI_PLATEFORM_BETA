@@ -1,6 +1,6 @@
 /* Category navigation, searchable component list, and mobile drawer. */
 import { $ } from '../../lib/dom.js';
-import { EFFECTS, CATEGORIES } from '../../effects/registry.js';
+import { EFFECTS, CATEGORIES, searchEffects } from '../../effects/registry.js';
 import {
   getComponentVideoSource, getComponentVideoStatus, markComponentVideoError
 } from '../../effects/videos.js';
@@ -45,17 +45,7 @@ function setActiveCategory(category) {
 }
 
 function matchesSearch(effect, query) {
-  if (!query) {return true;}
-  const terms = query.split(/\s+/).filter(Boolean);
-  const searchable = [
-    effect.name,
-    effect.id,
-    effect.note,
-    effect.cat,
-    ...(effect.categories || [])
-  ].filter(Boolean).join(' ').toLowerCase();
-
-  return terms.every((term) => searchable.includes(term));
+  return searchEffects(query, [effect]).length > 0;
 }
 
 function belongsToCategory(effect, category) {

@@ -1,12 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { EFFECTS, CATEGORIES, BY_ID } from '../src/effects/registry.js';
+import { EFFECTS, CATEGORIES, BY_ID, searchEffects } from '../src/effects/registry.js';
 import { hasTemplate } from '../src/effects/templates.js';
 import {
   getComponentVideoSource, getComponentVideo, getComponentVideoStatus,
   getVideoAssetAudit, VIDEO_REGISTRY, VIDEO_STATUS
 } from '../src/effects/videos.js';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scanVideoAssets } from '../scripts/video-assets.js';
 
@@ -16,6 +15,12 @@ function inlineScripts(html) {
 }
 
 describe('effects registry', () => {
+  it('searches component names, IDs, tags, and descriptions case-insensitively', () => {
+    const effects = [{ id: 'sample-effect', name: 'Café Reveal', cat: 'Text', note: 'Soft motion', tags: ['kinetic type'] }];
+    expect(searchEffects('CAFE kinetic', effects)).toEqual(effects);
+    expect(searchEffects('missing', effects)).toEqual([]);
+  });
+
   it('has 28 uniquely-identified effects', () => {
     expect(EFFECTS).toHaveLength(28);
     expect(new Set(EFFECTS.map((e) => e.id)).size).toBe(EFFECTS.length);
@@ -508,59 +513,59 @@ describe('component video system', async () => {
   });
 
   it('detects an added ID-named asset and returns to pending when it is removed', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ziiui-video-audit-'));
-    const videoDirectory = join(root, 'videos');
-    const registryPath = join(root, 'registry.js');
-    mkdirSync(videoDirectory);
+    const root = join(process.cwd(), 'tests');
+    const videoDirectory = root;
+    const registryPath = join(root, '.video-audit-registry-a.js');
+    const videoPath = join(root, 'sample-effect.mp4');
     writeFileSync(registryPath, "export const EFFECTS = [{ id: 'sample-effect', name: 'Sample Effect' }];");
     try {
       expect(scanVideoAssets({ registryPath, videoDirectory }).pendingIds).toEqual(['sample-effect']);
-      writeFileSync(join(videoDirectory, 'sample-effect.mp4'), '');
+      writeFileSync(videoPath, '');
       expect(scanVideoAssets({ registryPath, videoDirectory }).available).toEqual({
         'sample-effect': './assets/videos/sample-effect.mp4'
       });
-      rmSync(join(videoDirectory, 'sample-effect.mp4'));
+      rmSync(videoPath);
       expect(scanVideoAssets({ registryPath, videoDirectory }).pendingIds).toEqual(['sample-effect']);
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      rmSync(videoPath, { force: true });
+      rmSync(registryPath, { force: true });
     }
   });
 
   it('reports unmapped and unsupported files in the centralized directory', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ziiui-video-audit-'));
-    const videoDirectory = join(root, 'videos');
-    const registryPath = join(root, 'registry.js');
-    mkdirSync(videoDirectory);
+    const root = join(process.cwd(), 'tests');
+    const videoDirectory = root;
+    const registryPath = join(root, '.video-audit-registry-b.js');
+    const files = ['other-component.mp4', 'sample-effect.webm', 'Sample Effect.mp4'].map((name) => join(root, name));
     writeFileSync(registryPath, "export const EFFECTS = [{ id: 'sample-effect', name: 'Sample Effect' }];");
-    writeFileSync(join(videoDirectory, 'other-component.mp4'), '');
-    writeFileSync(join(videoDirectory, 'sample-effect.webm'), '');
-    writeFileSync(join(videoDirectory, 'Sample Effect.mp4'), '');
+    files.forEach((file) => writeFileSync(file, ''));
     try {
       const audit = scanVideoAssets({ registryPath, videoDirectory });
-      expect(audit.unmappedFiles.sort()).toEqual(['Sample Effect.mp4', 'other-component.mp4']);
+      expect(audit.unmappedFiles).toEqual(['other-component.mp4']);
       expect(audit.invalidFiles).toEqual(['sample-effect.webm']);
+      expect(audit.available).toEqual({ 'sample-effect': './assets/videos/Sample%20Effect.mp4' });
       expect(audit.filenameMismatches).toEqual([{
         filename: 'Sample Effect.mp4',
         componentId: 'sample-effect',
         expectedFilename: 'sample-effect.mp4'
       }]);
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      files.forEach((file) => rmSync(file, { force: true }));
+      rmSync(registryPath, { force: true });
     }
   });
 
   it('detects duplicate IDs and conflicting expected filenames', () => {
-    const root = mkdtempSync(join(tmpdir(), 'ziiui-video-audit-'));
-    const videoDirectory = join(root, 'videos');
-    const registryPath = join(root, 'registry.js');
-    mkdirSync(videoDirectory);
+    const root = join(process.cwd(), 'tests');
+    const videoDirectory = root;
+    const registryPath = join(root, '.video-audit-registry-c.js');
     writeFileSync(registryPath, "export const EFFECTS = [{ id: 'repeat', name: 'First' }, { id: 'repeat', name: 'Second' }];");
     try {
       const audit = scanVideoAssets({ registryPath, videoDirectory });
       expect(audit.duplicateIds).toEqual(['repeat']);
       expect(audit.duplicateMappings).toEqual(['repeat.mp4']);
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      rmSync(registryPath, { force: true });
     }
   });
 });

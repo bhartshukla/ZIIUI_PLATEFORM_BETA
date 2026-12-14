@@ -2,7 +2,7 @@
 import { $, guard, report, installGlobalErrorHandlers } from '../lib/dom.js';
 import { installPreviewMessageHandler } from '../lib/preview.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
-import { EFFECTS, BY_ID } from '../effects/registry.js';
+import { BY_ID, searchEffects } from '../effects/registry.js';
 import { loadAIState, loadAISettings } from '../ai/state.js';
 import { buildNav, applySearch, openSidebar, closeSidebar } from './library/nav.js';
 import {
@@ -14,7 +14,6 @@ import {
 } from './library/nav.js';
 import { initAIPanel, resetToOriginal, exportDraftFile } from './library/ai-panel.js';
 import { initAIMascot } from './library/ai-mascot.js';
-import { initAuthUI } from '../lib/auth.js';
 import '../styles/style.css';
 
 function wire() {
@@ -163,17 +162,7 @@ function wire() {
     let results = [];
 
     if (q) {
-      const terms = q.split(/\s+/).filter(Boolean);
-      results = EFFECTS.filter((effect) => {
-        const searchable = [
-          effect.name,
-          effect.id,
-          effect.note,
-          effect.cat,
-          ...(effect.categories || [])
-        ].filter(Boolean).join(' ').toLowerCase();
-        return terms.every((term) => searchable.includes(term));
-      }).slice(0, 10);
+      results = searchEffects(q).slice(0, 10);
     }
 
     autocompleteItems = results;
@@ -222,9 +211,9 @@ function wire() {
   function positionAutocomplete() {
     if (!autocomplete || !search) {return;}
     const rect = search.getBoundingClientRect();
-    autocomplete.style.left = `${rect.left}px`;
-    autocomplete.style.width = `${rect.width}px`;
-    autocomplete.style.top = `${window.scrollY + rect.bottom + 6}px`;
+    autocomplete.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 16) - 8))}px`;
+    autocomplete.style.width = `${Math.min(rect.width, window.innerWidth - 16)}px`;
+    autocomplete.style.top = `${rect.bottom + 6}px`;
   }
 
   if (search && autocomplete) {
@@ -285,6 +274,9 @@ function wire() {
     if (autocomplete && autocomplete.classList.contains('open')) {
       positionAutocomplete();
     }
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (autocomplete && autocomplete.classList.contains('open')) {positionAutocomplete();}
   }, { passive: true });
 
   // Featured filter dropdown
@@ -407,7 +399,6 @@ function openCurrentRoute() {
 }
 
 function boot() {
-  try { initAuthUI(); } catch (err) { report(err, 'auth'); }
   installGlobalErrorHandlers();
   installPreviewMessageHandler();
   loadAISettings();

@@ -1,4 +1,3 @@
-import { mkdirSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { scanVideoAssets } from './video-assets.js';
 
@@ -9,8 +8,6 @@ export function videoAssetsPlugin(rootDirectory) {
   const registryPath = resolve(rootDirectory, 'src/effects/registry.js');
   const videoDirectory = resolve(rootDirectory, 'public/assets/videos');
   let audit;
-
-  mkdirSync(videoDirectory, { recursive: true });
 
   const scan = () => {
     audit = scanVideoAssets({ registryPath, videoDirectory });
