@@ -1,10 +1,7 @@
 /* Entry point for docs.html — collapsible sidebar, mobile drawer, theme toggle, scroll-spy, auto TOC, search, prev/next. */
 import { copyText } from '../lib/clipboard.js';
 import { applyThemeIcon, toggleTheme } from '../lib/theme.js';
-import { EFFECTS } from '../effects/registry.js';
-import { initAuthUI } from '../lib/auth.js';
-
-try { initAuthUI(); } catch (error) { console.error('Could not initialize account controls.', error); }
+import { searchEffects } from '../effects/registry.js';
 
 /* ---------- Reduced motion ---------- */
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -375,17 +372,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     const q = query.trim().toLowerCase();
     let results = [];
     if (q) {
-      const terms = q.split(/\s+/).filter(Boolean);
-      results = EFFECTS.filter((effect) => {
-        const searchable = [
-          effect.name,
-          effect.id,
-          effect.note,
-          effect.cat,
-          ...(effect.categories || [])
-        ].filter(Boolean).join(' ').toLowerCase();
-        return terms.every((term) => searchable.includes(term));
-      }).slice(0, 10);
+      results = searchEffects(q).slice(0, 10);
     }
     docsAutocompleteItems = results;
     if (!preserveHighlight) {docsAutocompleteHighlighted = -1;}
@@ -429,9 +416,9 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   function docsPositionAutocomplete() {
     if (!docsAutocomplete || !docsSearchInput) {return;}
     const rect = docsSearchInput.getBoundingClientRect();
-    docsAutocomplete.style.left = `${rect.left}px`;
-    docsAutocomplete.style.width = `${rect.width}px`;
-    docsAutocomplete.style.top = `${window.scrollY + rect.bottom + 6}px`;
+    docsAutocomplete.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 16) - 8))}px`;
+    docsAutocomplete.style.width = `${Math.min(rect.width, window.innerWidth - 16)}px`;
+    docsAutocomplete.style.top = `${rect.bottom + 6}px`;
   }
 
   if (docsSearchInput && docsAutocomplete) {
@@ -484,5 +471,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     if (docsAutocomplete && docsAutocomplete.classList.contains('open')) {
       docsPositionAutocomplete();
     }
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (docsAutocomplete && docsAutocomplete.classList.contains('open')) {docsPositionAutocomplete();}
   }, { passive: true });
 })();

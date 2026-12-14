@@ -71,7 +71,7 @@ describe('buildSystemPrompt', () => {
 
 describe('describeAIError', () => {
   it('maps known codes and aborts', () => {
-    expect(describeAIError(new Error('NOKEY'))).toContain('VITE_OPENROUTER_API_KEY');
+    expect(describeAIError(new Error('NOKEY'))).toContain('OPENROUTER_API_KEY');
     expect(describeAIError(new DOMException('x', 'AbortError'))).toContain('timed out');
     expect(describeAIError(new Error('API:500 - boom'))).toBe('OpenRouter error 500 - boom.');
   });

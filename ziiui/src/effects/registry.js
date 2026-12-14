@@ -225,6 +225,27 @@ export const EFFECTS = [
   }
 ];
 
+const normalizeSearchText = (value) => String(value || '')
+  .normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, ' ')
+  .trim();
+
+/** Match every query word across component catalog metadata. */
+export function searchEffects(query, effects = EFFECTS) {
+  const terms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (!terms.length) {return [...effects];}
+  return effects.filter((effect) => {
+    const searchable = normalizeSearchText([
+      effect.name, effect.id, effect.note, effect.description, effect.cat,
+      ...(effect.categories || []), ...(effect.tags || []),
+      ...(effect.keywords || []), ...(effect.aliases || [])
+    ].filter(Boolean).join(' '));
+    return terms.every((term) => searchable.includes(term));
+  });
+}
+
 /** Sidebar group order. */
 export const CATEGORIES = ['Hero Section', 'Web', 'Menus', 'Interactive', 'Scroll', 'Shader', 'Footer', 'Text'];
 

@@ -116,42 +116,29 @@ ziiui/
 
 ## AI editor setup
 
-The AI editor is optional and is enabled when a valid key or proxy endpoint is available.
+The AI editor uses the same-origin server-side proxy and does not expose provider credentials to the browser.
 
 ### Local development
 
-Create `.env` in the project root with:
+For local development, run the site and its Netlify functions together with `netlify dev`. Configure the provider secret in the local Netlify environment, not in a `VITE_*` variable:
 
 ```bash
-VITE_OPENROUTER_API_KEY=your_key_here
+OPENROUTER_API_KEY=your_key_here
 ```
 
-Optional configuration:
+Then start the local Netlify server:
 
 ```bash
-VITE_AI_MODELS=qwen/qwen3-coder:free,deepseek/deepseek-r1:free
-VITE_AI_ENDPOINT=https://your-proxy.example.com/v1/chat/completions
-```
-
-Then restart the dev server:
-
-```bash
-npm run dev
+npx netlify dev
 ```
 
 ### AI security note
 
-`VITE_*` variables are embedded in the browser bundle. That means:
-
-- `VITE_OPENROUTER_API_KEY` is used only by the local development server; production builds omit it
-- public deployments must use a server-side proxy and point `VITE_AI_ENDPOINT` at that proxy
-- the proxy should add the provider key server-side; do not put a provider key in any production `VITE_*` variable
+The provider key is read only by the Netlify function from `OPENROUTER_API_KEY`. Never place it in a browser-exposed `VITE_*` variable or commit a real key.
 
 Never commit real credentials to source control. The project `.env` file is intended for local use only.
 
-## Optional account sign-in
-
-ZiiUI can use Supabase Auth for email one-time codes and Google sign-in. Accounts are optional and do not gate the public component library. See [AUTH_SETUP.md](AUTH_SETUP.md) for project setup, redirect URLs, email templates, and production email guidance. Use only the public anon/publishable key in `VITE_SUPABASE_ANON_KEY`; never expose a service-role key in browser code.
+ZiiUI is a public component library and does not require account sign-in.
 
 ## Production build
 

@@ -2,6 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
 const VIDEO_EXTENSION = '.mp4';
+const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov', '.m4v', '.ogv']);
+const normalizeFilename = (value) => String(value || '')
+  .toLowerCase()
+  .replace(/\.[^.]+$/, '')
+  .replace(/[^a-z0-9]+/g, '');
 
 export function scanVideoAssets({ registryPath, videoDirectory }) {
   const registrySource = readFileSync(registryPath, 'utf8');
@@ -31,34 +36,32 @@ export function scanVideoAssets({ registryPath, videoDirectory }) {
   const filenameMismatches = [];
 
   filenames.forEach((filename) => {
-    const extension = extname(filename);
+    const extension = extname(filename).toLowerCase();
+    if (!VIDEO_EXTENSIONS.has(extension)) {return;}
     if (extension !== VIDEO_EXTENSION) {
       invalidFiles.push(filename);
       return;
     }
 
-    const id = filename.slice(0, -extension.length);
-    if (!registeredIds.has(id)) {
+    const baseName = filename.slice(0, filename.length - extname(filename).length);
+    const directId = registeredIds.has(baseName) ? baseName : null;
+    const normalized = normalizeFilename(baseName);
+    const matchingEffect = directId
+      ? entries.find((entry) => entry.id === directId)
+      : entries.find((entry) => normalizeFilename(entry.id) === normalized || normalizeFilename(entry.name) === normalized);
+    if (!matchingEffect) {
       unmappedFiles.push(filename);
-      const normalizedFilename = id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const matchingEffect = entries.find((entry) =>
-        entry.id !== id &&
-        entry.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') === normalizedFilename
-      );
-      if (matchingEffect) {
-        filenameMismatches.push({
-          filename,
-          componentId: matchingEffect.id,
-          expectedFilename: `${matchingEffect.id}${VIDEO_EXTENSION}`
-        });
-      }
       return;
     }
+    const id = matchingEffect.id;
     if (Object.prototype.hasOwnProperty.call(available, id)) {
-      duplicateIds.push(id);
+      duplicateMappings.push(`${filename} -> ${id}`);
       return;
     }
-    available[id] = `./assets/videos/${filename}`;
+    available[id] = `./assets/videos/${encodeURIComponent(filename)}`;
+    if (baseName !== id || extname(filename) !== VIDEO_EXTENSION) {
+      filenameMismatches.push({ filename, componentId: id, expectedFilename: `${id}${VIDEO_EXTENSION}` });
+    }
   });
 
   const pendingIds = [...registeredIds].filter((id) => !available[id]);

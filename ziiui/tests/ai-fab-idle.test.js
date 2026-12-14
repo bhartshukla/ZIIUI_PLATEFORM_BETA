@@ -58,16 +58,17 @@ describe('Animated 3D AI Orb Mascot (#aiFab)', () => {
     expect(css).toMatch(/\.ai-orb-eye\.is-blinking\s*\{[^}]*transform:\s*scaleY\(0\.08\)/);
   });
 
-  it('keeps button circular footprint and expands into Edit with AI pill on hover/focus', () => {
+  it('keeps the Edit with AI label visible and responsive on the floating action pill', () => {
     const baseFabMatch = css.match(/\.ai-fab\s*\{([^}]+)\}/);
     expect(baseFabMatch).toBeTruthy();
     const baseFabBody = baseFabMatch[1];
 
     expect(baseFabBody).not.toMatch(/animation:/);
-    expect(baseFabBody).toContain('width: 56px');
+    expect(baseFabBody).toContain('width: 156px');
     expect(baseFabBody).toContain('height: 56px');
     expect(baseFabBody).toContain('border-radius: 9999px');
     expect(css).toMatch(/\.ai-fab:hover,\s*\.ai-fab:focus-visible\s*\{[^}]*width:\s*156px;/);
+    expect(css).toMatch(/\.ai-fab-label\s*\{[^}]*max-width:\s*95px;[^}]*opacity:\s*1;/);
     expect(css).toMatch(/\.ai-fab:hover\s+\.ai-orb,\s*\.ai-fab:focus-visible\s+\.ai-orb\s*\{[^}]*transform:\s*scale\(1\.08\)/);
   });
 

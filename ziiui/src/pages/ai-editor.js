@@ -8,12 +8,11 @@ import {
   addMessage, addVersion, setCurrentCode, describeContext,
   getOrCreateComponentState, getMessages
 } from '../ai/state.js';
-import { EFFECTS, BY_ID } from '../effects/registry.js';
-import { generateCode } from '../ai/client.js';
+import { EFFECTS, BY_ID, searchEffects } from '../effects/registry.js';
+import { askAI, generateCode } from '../ai/client.js';
 import { getUserFacingAIMessage } from '../ai/prompt.js';
 import { beginRequest, endRequest, isBusy, isCurrent, isActiveRequest, cancelActiveRequest, isDuplicateRequest } from '../ai/request.js';
 import { createChatView } from '../ai/chat-view.js';
-import { initAuthUI } from '../lib/auth.js';
 import '../styles/style.css';
 
 let activeId = null;
@@ -45,8 +44,21 @@ function updateIndicator() {
 
 function setLocked(locked) {
   el.banner.hidden = !locked;
-  el.send.disabled = !!locked;
+  if (el.mode) {el.mode.disabled = !!locked;}
+  updateModeState(!!locked);
   el.select.disabled = !!locked;
+}
+
+function updateModeState(locked = false) {
+  if (!el.send) {return;}
+  const askMode = el.mode?.value === 'ask';
+  el.send.disabled = locked || isBusy() || (!askMode && !activeComponent);
+  const label = el.send.querySelector('span');
+  if (label) {label.textContent = askMode ? 'Ask' : 'Generate';}
+  if (el.prompt) {
+    el.prompt.disabled = locked || (!askMode && !activeComponent);
+    el.prompt.placeholder = askMode ? 'Ask about components, animations, or usage…' : 'Describe the change you want to make…';
+  }
 }
 
 function populatePicker() {
@@ -71,7 +83,7 @@ function setActive(id) {
   if (!activeComponent) {
     el.headSub.textContent = 'No component selected — open index.html first.';
     el.code.value = '';
-    el.send.disabled = true;
+    updateModeState();
     runPreview();
     renderChat();
     updateIndicator();
@@ -80,7 +92,7 @@ function setActive(id) {
   saveActiveComponentId(id);
   // Ensure a default workspace + editing session exists for this component.
   compState = getOrCreateComponentState(id, activeComponent.name, activeComponent.category, activeComponent.originalCode);
-  el.send.disabled = false;
+  updateModeState();
   el.headSub.textContent = `Editing: ${  displayName()}`;
   el.code.value = compState.currentCode || activeComponent.originalCode || '';
   runPreview();
@@ -91,9 +103,13 @@ function setActive(id) {
 /* ---------- generate ---------- */
 async function generate() {
   if (isBusy()) { return; }
-  if (!activeComponent) { chat.add('err', 'No component selected. Open index.html first.'); return; }
   const request = (el.prompt.value || '').trim();
   if (!request) { chat.add('err', 'Please describe what you want to change.'); return; }
+  if (el.mode?.value === 'ask') {
+    await askQuestion(request);
+    return;
+  }
+  if (!activeComponent) { chat.add('err', 'Select a component or switch to Ask mode.'); return; }
   if (!activeComponent.originalCode) {
     chat.add('err', 'This component has no saved original code. Open it in the library first.');
     return;
@@ -163,6 +179,38 @@ async function generate() {
   }
 }
 
+async function askQuestion(request) {
+  const session = compState;
+  const sessionId = session?.id || 'ziiui-editor-general-ask';
+  const revision = Number(session?.revision || 0);
+  const req = beginRequest(sessionId, request, revision, 'editor-ask');
+  if (!req) {chat.add('err', 'Unable to start the AI request.'); return;}
+  el.prompt.value = '';
+  updateModeState(true);
+  chat.add('user', request);
+  if (session) {addMessage(sessionId, 'user', request);}
+  chat.showLoading();
+  try {
+    const history = session ? getMessages(sessionId).slice(-10).map((message) => ({
+      role: message.role === 'assistant' ? 'assistant' : 'user', content: message.text
+    })) : [];
+    const answer = await askAI({ question: request, component: activeComponent, history, signal: req.signal });
+    if (!isCurrent(req)) {return;}
+    chat.hideLoading();
+    chat.add('ai', answer);
+    if (session) {addMessage(sessionId, 'assistant', answer);}
+    say('AI answered your question.');
+  } catch (err) {
+    if (!isActiveRequest(req)) {return;}
+    chat.hideLoading();
+    el.prompt.value = request;
+    chat.add('err', getUserFacingAIMessage(err, Boolean(req.isUserCancelled)));
+  } finally {
+    endRequest(req);
+    updateModeState();
+  }
+}
+
 /* ---------- actions ---------- */
 function resetToOriginal() {
   if (!compState) { return; }
@@ -206,11 +254,10 @@ function exportCode() {
 
 /* ---------- boot ---------- */
 async function boot() {
-  try { initAuthUI(); } catch (err) { report(err, 'auth'); }
   installGlobalErrorHandlers();
   installPreviewMessageHandler();
   el = {
-    headSub: $('aiHeadSub'), prompt: $('aiPrompt'), send: $('aiSend'), code: $('aiCodeEditor'),
+    headSub: $('aiHeadSub'), prompt: $('aiPrompt'), send: $('aiSend'), mode: $('aiMode'), code: $('aiCodeEditor'),
     preview: $('aiPreviewFrame'), auto: $('aiAutoPreview'), banner: $('aiLockBanner'),
     context: $('aiContextText'), select: $('aiComponentSelect')
   };
@@ -257,6 +304,7 @@ async function boot() {
   if (startId) { el.select.value = startId; }
 
   $('aiSend').addEventListener('click', guard(generate, 'generate'));
+  if (el.mode) {el.mode.addEventListener('change', () => updateModeState());}
   $('aiCancelRequest').addEventListener('click', cancelActiveRequest);
   $('aiResetBtn').addEventListener('click', guard(resetToOriginal, 'reset'));
   $('aiCopyBtn').addEventListener('click', guard(copyCode, 'copy'));
@@ -314,17 +362,7 @@ async function boot() {
     const q = query.trim().toLowerCase();
     let results = [];
     if (q) {
-      const terms = q.split(/\s+/).filter(Boolean);
-      results = EFFECTS.filter((effect) => {
-        const searchable = [
-          effect.name,
-          effect.id,
-          effect.note,
-          effect.cat,
-          ...(effect.categories || [])
-        ].filter(Boolean).join(' ').toLowerCase();
-        return terms.every((term) => searchable.includes(term));
-      }).slice(0, 10);
+      results = searchEffects(q).slice(0, 10);
     }
     aiAutocompleteItems = results;
     if (!preserveHighlight) {aiAutocompleteHighlighted = -1;}
@@ -368,9 +406,9 @@ async function boot() {
   function aiPositionAutocomplete() {
     if (!aiAutocomplete || !$('searchInput')) {return;}
     const rect = $('searchInput').getBoundingClientRect();
-    aiAutocomplete.style.left = `${rect.left}px`;
-    aiAutocomplete.style.width = `${rect.width}px`;
-    aiAutocomplete.style.top = `${window.scrollY + rect.bottom + 6}px`;
+    aiAutocomplete.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 16) - 8))}px`;
+    aiAutocomplete.style.width = `${Math.min(rect.width, window.innerWidth - 16)}px`;
+    aiAutocomplete.style.top = `${rect.bottom + 6}px`;
   }
 
   const aiSearch = $('searchInput');
@@ -424,6 +462,9 @@ async function boot() {
     if (aiAutocomplete && aiAutocomplete.classList.contains('open')) {
       aiPositionAutocomplete();
     }
+  }, { passive: true });
+  window.addEventListener('resize', () => {
+    if (aiAutocomplete && aiAutocomplete.classList.contains('open')) {aiPositionAutocomplete();}
   }, { passive: true });
 }
 

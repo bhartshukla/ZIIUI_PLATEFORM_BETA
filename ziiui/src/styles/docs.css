@@ -260,17 +260,17 @@ img {
 }
 
 .search-autocomplete {
-  position: absolute;
-  top: calc(100% + 6px);
+  position: fixed;
+  top: 0;
   left: 0;
-  right: 0;
   z-index: 200;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
   overflow: hidden;
-  max-height: 340px;
+  max-height: min(55vh, 340px);
+  width: min(380px, calc(100vw - 16px));
   display: none;
   flex-direction: column;
 }
